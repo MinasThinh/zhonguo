@@ -20,12 +20,12 @@ textarea,.wide{width:100%}.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0
 .grid>*{position:relative;z-index:1}.big{font-size:3.2rem}.vi{font-size:1.6rem}
 .ok{color:var(--ok)}.bad{color:var(--red)}small,.m{color:var(--mut)}
 </style></head><body><main>
-<h1>Sổ từ tiếng Trung</h1><div id="app"></div></main>
+<h1>Sổ từ tiếng Trung</h1><div id="acc" class="m"></div><div id="app"></div></main>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 let words=[],wrong=[],q=null,saveOk=true;
 try{const d=JSON.parse(localStorage.getItem('sotu')||'{}');words=d.words||[];wrong=d.wrong||[]}catch(e){}
-const save=()=>{try{localStorage.setItem('sotu',JSON.stringify({words,wrong}))}catch(e){saveOk=false}};
+const save=()=>{try{localStorage.setItem('sotu',JSON.stringify({words,wrong}))}catch(e){saveOk=false}window.cloudSave?.()};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let dict=null;
 function mark(p){return p.replace(/u:/g,'ü').replace(/([A-Za-zü]+)([1-5])/g,(m,a,t)=>{
@@ -124,4 +124,5 @@ $('#chk').onclick=check;
 if(type){$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.target.readOnly){e.preventDefault();check()}};$('#in').focus()}
 }
 home();
-</script></body></html>
+</script><script type="module" src="sync.js"></script>
+</body></html>
