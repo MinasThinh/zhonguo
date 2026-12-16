@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sổ từ tiếng Trung</title>
+<meta name="claude:search" content="Trang học từ vựng tiếng Trung cho người Việt. Tải lên hoặc dán danh sách chữ Hán, trang điền pinyin và nghĩa tiếng Việt, rồi học bằng flashcard hoặc gõ đáp án và ôn lại câu sai. Giao diện kiểu vở ô tập viết.">
+<style>
+:root{--bg:#eef3ef;--card:#fff;--ink:#182a24;--mut:#587068;--line:#bfd3c8;--red:#b92d3a;--ok:#14764f;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101916;--card:#18241f;--ink:#e6efe9;--mut:#93aaa0;--line:#2f473d;--red:#ff7d86;--ok:#5fd3a1;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101916;--card:#18241f;--ink:#e6efe9;--mut:#93aaa0;--line:#2f473d;--red:#ff7d86;--ok:#5fd3a1;color-scheme:dark}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}h1{font-size:1.5rem;margin:4px 0 12px}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{cursor:pointer}button.p{background:var(--red);border-color:var(--red);color:var(--card);font-weight:600}
+textarea,.wide{width:100%}.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.w{display:grid;grid-template-columns:auto 5em 1fr auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.w b{font-size:1.3rem}.w div input{width:100%;padding:3px 6px}
+.grid{position:relative;border:2px solid var(--red);background:var(--card);min-height:210px;display:grid;place-content:center;text-align:center;padding:16px;margin:10px 0}
+.grid:before,.grid:after{content:"";position:absolute;border:0 dashed var(--red);opacity:.25}
+.grid:before{left:50%;top:0;bottom:0;border-left-width:1px}.grid:after{top:50%;left:0;right:0;border-top-width:1px}
+.grid>*{position:relative;z-index:1}.big{font-size:3.2rem}.vi{font-size:1.6rem}
+.ok{color:var(--ok)}.bad{color:var(--red)}small,.m{color:var(--mut)}
+</style></head><body><main>
+<h1>Sổ từ tiếng Trung</h1><div id="app"></div></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+let words=[],wrong=[],q=null,saveOk=true;
+try{const d=JSON.parse(localStorage.getItem('sotu')||'{}');words=d.words||[];wrong=d.wrong||[]}catch(e){}
+const save=()=>{try{localStorage.setItem('sotu',JSON.stringify({words,wrong}))}catch(e){saveOk=false}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let dict=null;
+function mark(p){return p.replace(/u:/g,'ü').replace(/([A-Za-zü]+)([1-5])/g,(m,a,t)=>{
+ if(t==5)return a;
+ const l=a.toLowerCase();let i=l.indexOf('a');if(i<0)i=l.indexOf('e');if(i<0)i=l.indexOf('ou');
+ if(i<0)for(let k=l.length-1;k>=0;k--)if('iouü'.includes(l[k])){i=k;break}
+ if(i<0)return a;
+ return (a.slice(0,i+1)+'\u0304\u0301\u030c\u0300'[t-1]+a.slice(i+1)).normalize('NFC')})}
+function loadDict(){return dict||(dict=new Promise((ok,no)=>{const x=document.createElement('script');x.src='dict.js';
+ x.onload=()=>{const m=new Map,score=e=>(/^[A-Z]/.test(e[2])?2:0)+(/^(biến thể|họ )/.test(e[3])?1:0);
+  for(const line of window.DICT.split('\n')){const e=line.split('\t');for(const k of new Set([e[0],e[1]])){const o=m.get(k);if(!o||score(e)<score(o))m.set(k,e)}}ok(m)};
+ x.onerror=()=>{dict=null;x.remove();no()};document.head.append(x)}))}
+const clean=v=>v.split('/').filter(x=>!x.startsWith('LT:')).slice(0,4).map(x=>x.replace(/\[[^\]]*\]/g,'').replace(/\S+\|/g,'')).join('; ');
+function home(msg=''){q=null;
+app.innerHTML=`<textarea id="t" rows="4" placeholder="Mỗi dòng một từ, ví dụ:&#10;学习&#10;朋友 | péngyou | bạn bè"></textarea>
+<div class="row"><label>Tải file .txt / .csv <input type="file" id="f" accept=".txt,.csv,.tsv"></label></div>
+<details><summary>Sao lưu / chuyển máy</summary><div class="row"><button id="ex">Xuất JSON</button><label>Nhập JSON <input type="file" id="im" accept=".json"></label></div></details>
+<div class="row"><button class="p" id="add">Thêm và tra từ</button><span id="st" role="status">${esc(msg)}</span></div>
+${words.length?`<div class="row"><select id="mode"><option value="type">Gõ đáp án</option><option value="card">Flashcard</option></select>
+<select id="dir"><option value="vi">Hiện nghĩa Việt → chữ Hán</option><option value="zh">Hiện chữ Hán → nghĩa Việt</option></select></div>
+<div class="row"><button class="p" id="go">Học từ đã chọn</button><button id="gw">Ôn câu sai (${wrong.length})</button><button id="all">Chọn / bỏ tất cả</button></div>
+<small>Sửa pinyin, nghĩa trực tiếp trong ô. Nhiều nghĩa cách nhau bằng dấu ; · Từ điển CVDICT © Phong Phan, CC BY-SA 4.0</small>`:'<p class="m">Chưa có từ nào. Thêm từ ở ô phía trên để bắt đầu.</p>'}
+${words.map((w,i)=>`<div class="w"><input type="checkbox" data-c="${i}" aria-label="Chọn" ${w.on?'checked':''}><b lang="zh">${esc(w.h)}</b><div><input data-p="${i}" value="${esc(w.p)}" placeholder="pinyin"><input data-v="${i}" value="${esc(w.v)}" placeholder="nghĩa"></div><button data-x="${i}" aria-label="Xoá">✕</button></div>`).join('')}`;
+$('#f').onchange=async e=>{const f=e.target.files[0];if(f)$('#t').value=await f.text()};
+$('#add').onclick=add;
+$('#ex').onclick=exportJson;
+$('#im').onchange=async e=>{try{
+ const d=JSON.parse(await e.target.files[0].text()),str=x=>typeof x==='string'?x:'';
+ let n=0;for(const x of d.words){const h=str(x.h);if(!h)continue;const w={h,p:str(x.p),v:str(x.v),on:!!x.on},i=words.findIndex(o=>o.h===h);if(i<0)words.push(w);else words[i]=w;n++}
+ wrong=[...new Set([...wrong,...(d.wrong||[]).filter(str)])];save();home('Đã nhập '+n+' từ.');
+}catch(err){home('File JSON không đúng định dạng. Hãy chọn file đã xuất từ trang này.')}};
+app.oninput=e=>{const d=e.target.dataset;if(d.p)words[d.p].p=e.target.value;else if(d.v)words[d.v].v=e.target.value;else if(d.c)words[d.c].on=e.target.checked;else return;save()};
+if(!words.length)return;
+$('#go').onclick=()=>start(words.filter(w=>w.on));
+$('#gw').onclick=()=>start(words.filter(w=>wrong.includes(w.h)));
+$('#all').onclick=()=>{const v=!words.every(w=>w.on);words.forEach(w=>w.on=v);save();home()};
+app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const w=words.splice(b.dataset.x,1)[0];wrong=wrong.filter(h=>h!==w.h);save();home()});
+}
+
+async function exportJson(){
+const filename='so-tu.json',data=JSON.stringify({words,wrong},null,1);
+try{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click();
+}catch(e){$('#st').textContent='Chưa xuất được file.'}
+}
+async function add(){
+for(const line of $('#t').value.split('\n')){
+ const [h,p='',v='']=line.split(/[|\t,]/).map(s=>s.trim());
+ if(h&&/\p{Script=Han}/u.test(h)&&!words.some(w=>w.h===h))words.push({h,p,v:line.split(/[|\t,]/).slice(2).join(';').trim(),on:true});
+}
+save();
+const need=words.filter(w=>!w.p||!w.v);
+if(!need.length)return home();
+home();
+const b=$('#add');b.disabled=true;$('#st').textContent='Đang mở từ điển…';
+try{const m=await loadDict();let miss=0;
+ for(const w of need){const e=m.get(w.h);if(e){w.p=w.p||mark(e[2]);w.v=w.v||clean(e[3])}else miss++}
+ save();home(miss?miss+' từ không có trong từ điển, bạn điền tay nhé.':'Đã tra xong.')}
+catch(e){home('Không mở được từ điển. Kiểm tra file dict.js (đúng tên) nằm cùng thư mục với index.html.')}
+}
+function start(list){
+list=list.filter(w=>w.v);
+if(!list.length){$('#st').textContent='Không có từ nào (đã có nghĩa) để học.';$('#st').scrollIntoView();return}
+q={list:list.sort(()=>Math.random()-.5),i:0,right:0,miss:[],mode:$('#mode').value,dir:$('#dir').value};
+app.oninput=null;card();
+}
+const norm=s=>s.normalize('NFC').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[\s.!?。！？]+/g,' ').trim();
+
+function say(t){try{const s=speechSynthesis,u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.8;const v=s.getVoices().find(v=>/^(zh[-_]CN|cmn)/i.test(v.lang));if(v)u.voice=v;s.cancel();s.speak(u)}catch(e){}}
+function card(){
+if(q.i>=q.list.length){
+ app.innerHTML=`<h2>Đúng ${q.right}/${q.list.length}</h2>${q.miss.map(w=>`<p><b lang="zh">${esc(w.h)}</b> ${esc(w.p)}: ${esc(w.v)}</p>`).join('')}
+ <div class="row">${q.miss.length?'<button class="p" id="re">Học lại câu sai</button>':''}<button id="home">Về danh sách</button></div>${saveOk?'':'<p class="bad">Trình duyệt không lưu được dữ liệu.</p>'}`;
+ $('#home').onclick=()=>home();
+ if(q.miss.length)$('#re').onclick=()=>{q={...q,list:q.miss,miss:[],i:0,right:0};card()};
+ return}
+const w=q.list[q.i],zh=q.dir==='zh',type=q.mode==='type';
+app.innerHTML=`<div class="row"><span>${q.i+1} / ${q.list.length}</span><button id="home">Dừng</button></div>
+<div class="grid"><div class="${zh?'big':'vi'}" ${zh?'lang="zh"':''}>${esc(zh?w.h:w.v)}</div><div id="ans" aria-live="polite"></div></div>
+${type?`<input id="in" class="wide" autocomplete="off" placeholder="${zh?'Gõ nghĩa tiếng Việt':'Gõ chữ Hán'} rồi nhấn Enter">`:''}
+<div class="row" id="act"><button class="p" id="chk">${type?'Kiểm tra':'Lật thẻ'}</button></div>`;
+$('#home').onclick=()=>home();
+const full=`<div class="${zh?'vi':'big'}">${esc(zh?w.v:w.h)}</div><div>${esc(w.p)}</div>`;
+const done=ok=>{if(ok){q.right++;wrong=wrong.filter(h=>h!==w.h)}else{q.miss.push(w);if(!wrong.includes(w.h))wrong.push(w.h)}save();q.i++;card()};
+const hear=()=>{const b=document.createElement('button');b.textContent='🔊 Nghe lại';b.onclick=()=>say(w.h);$('#act').append(b);say(w.h)};
+const check=()=>{
+ if(!type){$('#ans').innerHTML=full;$('#act').innerHTML='<button id="y">Mình nhớ</button><button id="n">Chưa nhớ</button>';$('#y').onclick=()=>done(true);$('#n').onclick=()=>done(false);hear();return}
+ const a=norm($('#in').value);if(!a)return;
+ const ok=zh?w.v.split(/[;,/]/).map(norm).includes(a)||norm(w.v)===a:a.replace(/ /g,'')===w.h.replace(/\s/g,'');
+ $('#in').readOnly=true;
+ $('#ans').innerHTML=`<p class="${ok?'ok':'bad'}">${ok?'Đúng':'Sai'}</p>`+full;
+ $('#act').innerHTML='<button class="p" id="nx">Tiếp</button>'+(!ok&&zh?'<button id="ov">Ý mình đúng, tính là đúng</button>':'');
+ $('#nx').onclick=()=>done(ok);if($('#ov'))$('#ov').onclick=()=>done(true);$('#nx').focus();hear();
+};
+$('#chk').onclick=check;
+if(type){$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.target.readOnly){e.preventDefault();check()}};$('#in').focus()}
+}
+home();
+</script></body></html>
