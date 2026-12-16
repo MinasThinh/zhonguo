@@ -46,19 +46,20 @@ app.innerHTML=`<textarea id="t" rows="4" placeholder="Mỗi dòng một từ, v�
 <div class="row"><button class="p" id="add">Thêm và tra từ</button><span id="st" role="status">${esc(msg)}</span></div>
 ${words.length?`<div class="row"><select id="mode"><option value="type">Gõ đáp án</option><option value="card">Flashcard</option></select>
 <select id="dir"><option value="vi">Hiện nghĩa Việt → chữ Hán</option><option value="zh">Hiện chữ Hán → nghĩa Việt</option></select></div>
-<div class="row"><button class="p" id="go">Học từ đã chọn</button><button id="gw">Ôn câu sai (${wrong.length})</button><button id="all">Chọn / bỏ tất cả</button></div>
+<div class="row"><button class="p" id="go">Học từ đã chọn</button><button id="gw">Ôn câu sai (${wrong.length})</button><button id="all">Chọn / bỏ tất cả</button><button id="rs">Học lại từ đã thuộc</button></div>
 <small>Sửa pinyin, nghĩa trực tiếp trong ô. Nhiều nghĩa cách nhau bằng dấu ; · Từ điển CVDICT © Phong Phan, CC BY-SA 4.0</small>`:'<p class="m">Chưa có từ nào. Thêm từ ở ô phía trên để bắt đầu.</p>'}
-${words.map((w,i)=>`<div class="w"><input type="checkbox" data-c="${i}" aria-label="Chọn" ${w.on?'checked':''}><b lang="zh">${esc(w.h)}</b><div><input data-p="${i}" value="${esc(w.p)}" placeholder="pinyin"><input data-v="${i}" value="${esc(w.v)}" placeholder="nghĩa"></div><button data-x="${i}" aria-label="Xoá">✕</button></div>`).join('')}`;
+${words.map((w,i)=>`<div class="w"><input type="checkbox" data-c="${i}" aria-label="Chọn" ${w.on?'checked':''}><div><b lang="zh">${esc(w.h)}</b><br><small>${w.ok?'✓ thuộc':w.s!=null?w.s+'/3':''}</small></div><div><input data-p="${i}" value="${esc(w.p)}" placeholder="pinyin"><input data-v="${i}" value="${esc(w.v)}" placeholder="nghĩa"></div><button data-x="${i}" aria-label="Xoá">✕</button></div>`).join('')}`;
 $('#f').onchange=async e=>{const f=e.target.files[0];if(f)$('#t').value=await f.text()};
 $('#add').onclick=add;
 $('#ex').onclick=exportJson;
 $('#im').onchange=async e=>{try{
  const d=JSON.parse(await e.target.files[0].text()),str=x=>typeof x==='string'?x:'';
- let n=0;for(const x of d.words){const h=str(x.h);if(!h)continue;const w={h,p:str(x.p),v:str(x.v),on:!!x.on},i=words.findIndex(o=>o.h===h);if(i<0)words.push(w);else words[i]=w;n++}
+ let n=0;for(const x of d.words){const h=str(x.h);if(!h)continue;const w={h,p:str(x.p),v:str(x.v),on:!!x.on,...(x.ok&&{ok:true}),...(Number.isInteger(x.s)&&{s:x.s})},i=words.findIndex(o=>o.h===h);if(i<0)words.push(w);else words[i]=w;n++}
  wrong=[...new Set([...wrong,...(d.wrong||[]).filter(str)])];save();home('Đã nhập '+n+' từ.');
 }catch(err){home('File JSON không đúng định dạng. Hãy chọn file đã xuất từ trang này.')}};
 app.oninput=e=>{const d=e.target.dataset;if(d.p)words[d.p].p=e.target.value;else if(d.v)words[d.v].v=e.target.value;else if(d.c)words[d.c].on=e.target.checked;else return;save()};
 if(!words.length)return;
+$('#rs').onclick=()=>{words.forEach(w=>{if(w.on)delete w.ok});save();home('Đã đặt lại các từ đang chọn.')};
 $('#go').onclick=()=>start(words.filter(w=>w.on));
 $('#gw').onclick=()=>start(words.filter(w=>wrong.includes(w.h)));
 $('#all').onclick=()=>{const v=!words.every(w=>w.on);words.forEach(w=>w.on=v);save();home()};
@@ -87,9 +88,9 @@ try{const m=await loadDict();let miss=0;
 catch(e){home('Không mở được từ điển. Kiểm tra file dict.js (đúng tên) nằm cùng thư mục với index.html.')}
 }
 function start(list){
-list=list.filter(w=>w.v);
-if(!list.length){$('#st').textContent='Không có từ nào (đã có nghĩa) để học.';$('#st').scrollIntoView();return}
-q={list:list.sort(()=>Math.random()-.5),i:0,right:0,miss:[],mode:$('#mode').value,dir:$('#dir').value};
+list=list.filter(w=>w.v&&!w.ok);
+if(!list.length){$('#st').textContent='Không còn từ nào cần học. Bấm "Học lại từ đã thuộc" nếu muốn ôn.';$('#st').scrollIntoView();return}
+q={list:list.sort(()=>Math.random()-.5),i:0,right:0,miss:new Set,mode:$('#mode').value,dir:$('#dir').value};
 app.oninput=null;card();
 }
 const norm=s=>s.normalize('NFC').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[\s.!?。！？]+/g,' ').trim();
@@ -97,19 +98,27 @@ const norm=s=>s.normalize('NFC').toLowerCase().replace(/\([^)]*\)/g,'').replace(
 function say(t){try{const s=speechSynthesis,u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.8;const v=s.getVoices().find(v=>/^(zh[-_]CN|cmn)/i.test(v.lang));if(v)u.voice=v;s.cancel();s.speak(u)}catch(e){}}
 function card(){
 if(q.i>=q.list.length){
- app.innerHTML=`<h2>Đúng ${q.right}/${q.list.length}</h2>${q.miss.map(w=>`<p><b lang="zh">${esc(w.h)}</b> ${esc(w.p)}: ${esc(w.v)}</p>`).join('')}
- <div class="row">${q.miss.length?'<button class="p" id="re">Học lại câu sai</button>':''}<button id="home">Về danh sách</button></div>${saveOk?'':'<p class="bad">Trình duyệt không lưu được dữ liệu.</p>'}`;
+ const miss=words.filter(w=>q.miss.has(w.h));
+ app.innerHTML=`<h2>Xong! Đúng ${q.right}/${q.list.length} lượt</h2>${miss.length?'<p>Những từ từng sai trong lượt này:</p>':''}${miss.map(w=>`<p><b lang="zh">${esc(w.h)}</b> ${esc(w.p)}: ${esc(w.v)}</p>`).join('')}
+ <div class="row"><button id="home">Về danh sách</button></div>${saveOk?'':'<p class="bad">Trình duyệt không lưu được dữ liệu.</p>'}`;
  $('#home').onclick=()=>home();
- if(q.miss.length)$('#re').onclick=()=>{q={...q,list:q.miss,miss:[],i:0,right:0};card()};
  return}
 const w=q.list[q.i],zh=q.dir==='zh',type=q.mode==='type';
-app.innerHTML=`<div class="row"><span>${q.i+1} / ${q.list.length}</span><button id="home">Dừng</button></div>
+app.innerHTML=`<div class="row"><span>Còn ${q.list.length-q.i} lượt${w.s!=null?` · đúng liên tiếp ${w.s}/3`:''}</span><button id="home">Dừng</button></div>
 <div class="grid"><div class="${zh?'big':'vi'}" ${zh?'lang="zh"':''}>${esc(zh?w.h:w.v)}</div><div id="ans" aria-live="polite"></div></div>
 ${type?`<input id="in" class="wide" autocomplete="off" placeholder="${zh?'Gõ nghĩa tiếng Việt':'Gõ chữ Hán'} rồi nhấn Enter">`:''}
 <div class="row" id="act"><button class="p" id="chk">${type?'Kiểm tra':'Lật thẻ'}</button></div>`;
 $('#home').onclick=()=>home();
 const full=`<div class="${zh?'vi':'big'}">${esc(zh?w.v:w.h)}</div><div>${esc(w.p)}</div>`;
-const done=ok=>{if(ok){q.right++;wrong=wrong.filter(h=>h!==w.h)}else{q.miss.push(w);if(!wrong.includes(w.h))wrong.push(w.h)}save();q.i++;card()};
+const done=ok=>{
+ const x=words.find(o=>o.h===w.h)||w;
+ if(ok){q.right++;
+  if(x.s!=null)x.s++;
+  if(x.s==null||x.s>=3){x.ok=true;delete x.s;wrong=wrong.filter(h=>h!==x.h)}
+ }else{x.s=0;q.miss.add(x.h);if(!wrong.includes(x.h))wrong.push(x.h)}
+ // chưa thuộc thì hỏi lại sau vài từ
+ if(!x.ok)q.list.splice(q.i+3+Math.floor(Math.random()*3),0,x);
+ save();q.i++;card()};
 const hear=()=>{const b=document.createElement('button');b.textContent='🔊 Nghe lại';b.onclick=()=>say(w.h);$('#act').append(b);say(w.h)};
 const check=()=>{
  if(!type){$('#ans').innerHTML=full;$('#act').innerHTML='<button id="y">Mình nhớ</button><button id="n">Chưa nhớ</button>';$('#y').onclick=()=>done(true);$('#n').onclick=()=>done(false);hear();return}
