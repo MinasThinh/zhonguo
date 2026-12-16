@@ -15,6 +15,7 @@ textarea,.wide{width:100%}.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0
 .tiles{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .tile{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:6px;padding:2px 8px}
 .tile.open{border-color:var(--red)}.tile button{border:0;padding:4px;font-size:1.5rem;font-weight:700}
+.tile button span{display:block}.tile .tp,.tile .tv{font-size:.8rem;font-weight:400;color:var(--mut);max-width:9em;margin:auto;overflow-wrap:anywhere}
 .info{border:2px solid var(--red);border-radius:6px;background:var(--card);padding:10px;display:grid;gap:8px}.info b{font-size:2rem}.info input{width:100%}
 .grid{position:relative;border:2px solid var(--red);background:var(--card);min-height:210px;display:grid;place-content:center;text-align:center;padding:16px;margin:10px 0}
 .grid:before,.grid:after{content:"";position:absolute;border:0 dashed var(--red);opacity:.25}
@@ -25,7 +26,7 @@ textarea,.wide{width:100%}.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0
 <h1>Sổ từ tiếng Trung</h1><div id="acc" class="m"></div><div id="app"></div></main>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
-let words=[],wrong=[],q=null,saveOk=true,openW=null;
+let words=[],wrong=[],q=null,saveOk=true,openW=null,show={p:false,v:false};
 try{const d=JSON.parse(localStorage.getItem('sotu')||'{}');words=d.words||[];wrong=d.wrong||[]}catch(e){}
 const save=()=>{try{localStorage.setItem('sotu',JSON.stringify({words,wrong}))}catch(e){saveOk=false}window.cloudSave?.()};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -41,6 +42,7 @@ function loadDict(){return dict||(dict=new Promise((ok,no)=>{const x=document.cr
   for(const line of window.DICT.split('\n')){const e=line.split('\t');for(const k of new Set([e[0],e[1]])){const o=m.get(k);if(!o||score(e)<score(o))m.set(k,e)}}ok(m)};
  x.onerror=()=>{dict=null;x.remove();no()};document.head.append(x)}))}
 const clean=v=>v.split('/').filter(x=>!x.startsWith('LT:')).slice(0,4).map(x=>x.replace(/\[[^\]]*\]/g,'').replace(/\S+\|/g,'')).join('; ');
+try{Object.assign(show,JSON.parse(localStorage.getItem('sotu_show')||'{}'))}catch(e){}
 function home(msg=''){q=null;
 app.innerHTML=`<textarea id="t" rows="4" placeholder="Mỗi dòng một từ, ví dụ:&#10;学习&#10;朋友 | péngyou | bạn bè"></textarea>
 <div class="row"><label>Tải file .txt / .csv <input type="file" id="f" accept=".txt,.csv,.tsv"></label></div>
@@ -50,9 +52,11 @@ ${words.length?`<div class="row"><select id="mode"><option value="type">Gõ đá
 <select id="dir"><option value="vi">Hiện nghĩa Việt → chữ Hán</option><option value="zh">Hiện chữ Hán → nghĩa Việt</option></select></div>
 <div class="row"><button class="p" id="go">Học từ đã chọn</button><button id="gw">Ôn câu sai (${wrong.length})</button><button id="all">Chọn / bỏ tất cả</button><button id="rs">Học lại từ đã thuộc</button></div>
 <small>Sửa pinyin, nghĩa trực tiếp trong ô. Nhiều nghĩa cách nhau bằng dấu ; · Từ điển CVDICT © Phong Phan, CC BY-SA 4.0</small>`:'<p class="m">Chưa có từ nào. Thêm từ ở ô phía trên để bắt đầu.</p>'}
-<div class="tiles">${words.map((w,i)=>`<div class="tile ${openW===w.h?'open':''}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(w.h)}" ${w.on?'checked':''}><button data-o="${i}" lang="zh" aria-expanded="${openW===w.h}">${esc(w.h)}</button><small>${w.ok?'✓':w.s!=null?w.s+'/3':''}</small></div>`).join('')}</div>
+<div class="row">Hiển thị: <label><input type="checkbox" data-s="p" ${show.p?'checked':''}> Pinyin</label><label><input type="checkbox" data-s="v" ${show.v?'checked':''}> Tiếng Việt</label></div>
+<div class="tiles">${words.map((w,i)=>`<div class="tile ${openW===w.h?'open':''}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(w.h)}" ${w.on?'checked':''}><button data-o="${i}" aria-expanded="${openW===w.h}">${show.p?`<span class="tp">${esc(w.p)}</span>`:''}<span lang="zh">${esc(w.h)}</span>${show.v?`<span class="tv">${esc(w.v.split(';')[0])}</span>`:''}</button><small>${w.ok?'✓':w.s!=null?w.s+'/3':''}</small></div>`).join('')}</div>
 ${words.map((w,i)=>openW===w.h?`<div class="info"><b lang="zh">${esc(w.h)}</b><input data-p="${i}" value="${esc(w.p)}" placeholder="pinyin" aria-label="Pinyin"><input data-v="${i}" value="${esc(w.v)}" placeholder="nghĩa" aria-label="Nghĩa"><div class="row"><button data-say="${i}">🔊 Nghe</button><button data-x="${i}">Xoá từ</button></div></div>`:'').join('')}`;
 app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const h=words[b.dataset.o].h,t=$('#t').value;openW=openW===h?null:h;home();$('#t').value=t;if(openW)$('.info').scrollIntoView({block:'nearest'})});
+app.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{show[c.dataset.s]=c.checked;try{localStorage.setItem('sotu_show',JSON.stringify(show))}catch(e){}const t=$('#t').value;home();$('#t').value=t});
 app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(words[b.dataset.say].h));
 $('#f').onchange=async e=>{const f=e.target.files[0];if(f)$('#t').value=await f.text()};
 $('#add').onclick=add;
