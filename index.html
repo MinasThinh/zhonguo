@@ -3,27 +3,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sổ từ tiếng Trung</title>
 <meta name="claude:search" content="Trang học từ vựng tiếng Trung cho người Việt. Tải lên hoặc dán danh sách chữ Hán, trang điền pinyin và nghĩa tiếng Việt, rồi học bằng flashcard hoặc gõ đáp án và ôn lại câu sai. Giao diện kiểu vở ô tập viết.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef3ef;--card:#fff;--ink:#182a24;--mut:#587068;--line:#bfd3c8;--red:#b92d3a;--ok:#14764f;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101916;--card:#18241f;--ink:#e6efe9;--mut:#93aaa0;--line:#2f473d;--red:#ff7d86;--ok:#5fd3a1;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#101916;--card:#18241f;--ink:#e6efe9;--mut:#93aaa0;--line:#2f473d;--red:#ff7d86;--ok:#5fd3a1;color-scheme:dark}
-*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:640px;margin:auto;padding:16px}h1{font-size:1.5rem;margin:4px 0 12px}
-button,input,textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
-button{cursor:pointer}button.p{background:var(--red);border-color:var(--red);color:var(--card);font-weight:600}
-textarea,.wide{width:100%}.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
-.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.tile{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:6px;padding:2px 8px}
-.tile.open{border-color:var(--red)}.tile button{border:0;padding:4px;font-size:1.5rem;font-weight:700}
-.tile button span{display:block}.tile .tp,.tile .tv{font-size:.8rem;font-weight:400;color:var(--mut);max-width:9em;margin:auto;overflow-wrap:anywhere}
-.info{border:2px solid var(--red);border-radius:6px;background:var(--card);padding:10px;display:grid;gap:8px}.info b{font-size:2rem}.info input{width:100%}
-.grid{position:relative;border:2px solid var(--red);background:var(--card);min-height:210px;display:grid;place-content:center;text-align:center;padding:16px;margin:10px 0}
-.grid:before,.grid:after{content:"";position:absolute;border:0 dashed var(--red);opacity:.25}
-.grid:before{left:50%;top:0;bottom:0;border-left-width:1px}.grid:after{top:50%;left:0;right:0;border-top-width:1px}
-.grid>*{position:relative;z-index:1}.big{font-size:3.2rem}.vi{font-size:1.6rem}
-.ok{color:var(--ok)}.bad{color:var(--red)}small,.m{color:var(--mut)}
+:root{--bg:#fbfbf8;--ink:#1c1b19;--mut:#6f6c66;--line:#dcd9d1;--red:#b5352a;--ok:#9a6a08;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#171715;--ink:#eceae4;--mut:#99958c;--line:#383631;--red:#e4695c;--ok:#e2a32b;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Be Vietnam Pro',system-ui,sans-serif}
+[lang=zh]{font-family:'Noto Serif SC',serif}main{max-width:600px;margin:auto;padding:24px 20px}
+header{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:22px}header>span{display:none}h1{font-size:1rem;font-weight:600;margin:0;flex:1}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0}button{cursor:pointer;padding:6px 0}button:hover{color:var(--red)}
+input,textarea{border-bottom:1px solid var(--line);padding:8px 0;border-radius:0;outline:0}input:focus,textarea:focus{border-color:var(--red)}:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button.p{background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:2px}.wide{width:100%;text-align:center;font-size:1.3rem}
+header button{font-size:.8rem;color:var(--mut)}.add{display:flex;gap:14px;align-items:flex-end}.add textarea{flex:1;resize:vertical}.row{display:flex;gap:20px;margin:14px 0;flex-wrap:wrap}.m,small{color:var(--mut)}
+.games{display:flex;gap:28px;margin:22px 0}.game{font-size:1.15rem;font-weight:600;border-bottom:2px solid var(--red)}.game span{display:none}.game:disabled{opacity:.35}
+.bar2{display:flex;align-items:center;gap:18px;font-size:.85rem;color:var(--mut)}.bar2 span{flex:1;text-align:right}
+details{position:relative}summary{cursor:pointer;list-style:none}.menu{position:absolute;right:0;z-index:5;background:var(--bg);border:1px solid var(--ink);padding:10px 14px;white-space:nowrap;display:grid;gap:6px;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));margin:16px 0;padding:1px 0 0 1px}
+.tile{position:relative;aspect-ratio:1;display:grid;place-content:center;border:1px solid color-mix(in srgb,var(--red) 45%,transparent);margin:-1px 0 0 -1px;padding:4px;line-height:1.3}
+.tile:before,.tile:after,.grid:before,.grid:after{content:"";position:absolute;pointer-events:none;border:0 dashed var(--red);opacity:.16}
+.tile:before,.grid:before{left:50%;top:0;bottom:0;border-left-width:1px}.tile:after,.grid:after{top:50%;left:0;right:0;border-top-width:1px}
+.tile b{font-size:1.9rem}.tile small{font-size:.72rem}.tile em{position:absolute;right:5px;top:3px;font:normal .55rem sans-serif;color:var(--red)}
+.tile.open,.tile.on{background:color-mix(in srgb,var(--red) 11%,transparent)}.tile.done b{color:var(--mut)}
+.info{border-top:1px solid var(--ink);padding-top:12px;display:grid;gap:4px}.info b{font-size:2.4rem}
+.hud{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:10px}.bar{height:2px;background:var(--line)}.bar i{display:block;height:100%;background:var(--red)}
+.grid{position:relative;aspect-ratio:1;max-width:380px;margin:20px auto;border:1px solid var(--red);display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;overflow:auto}.grid>*{position:relative;z-index:1}
+.big{font-size:4.5rem}.vi{font-size:1.5rem}.play{border:1px solid var(--ink);border-radius:50%;width:88px;height:88px;font-size:.9rem}
+#act{justify-content:center;gap:32px}.ok{color:var(--ok);font-weight:600}.bad,.no{color:var(--red)}.yes{border-color:var(--ok);border-width:3px}.no{animation:shake .3s;color:var(--ink);border-width:3px}
+.fx{position:fixed;right:12%;top:22%;font:900 4rem 'Noto Serif SC',serif;font-style:normal;color:var(--red);border:4px solid var(--red);padding:4px 14px;transform:rotate(-8deg);pointer-events:none;animation:stamp .35s}
+.flip{animation:fade .3s}@keyframes fade{from{opacity:.2}}@keyframes shake{30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}@keyframes stamp{from{transform:scale(2) rotate(-8deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+:root{--gold:#e2a32b}
+header{background:var(--red);color:#fff;border:0;border-bottom:4px solid var(--gold);border-radius:10px;padding:12px 16px}header button{color:#fff}
+.games{gap:10px}.game{flex:1;padding:14px 4px;border:2px solid var(--red);border-radius:10px;color:var(--red)}.game:hover{background:var(--red);color:#fff}
+.tile.open,.tile.on{background:color-mix(in srgb,var(--gold) 28%,transparent)}.tile em{color:var(--gold)}
+button.p{background:var(--red);color:#fff}button.p:hover{color:#fff}.bar i{background:var(--gold)}
 </style></head><body><main>
-<h1>Sổ từ tiếng Trung</h1><div id="acc" class="m"></div><div id="app"></div></main>
+<header><span lang="zh">学中文</span><h1>Sổ từ tiếng Trung</h1><button id="mus" aria-label="Bật tắt nhạc nền">Nhạc: tắt</button><button id="snd" aria-label="Bật tắt âm hiệu"></button></header><div id="acc" class="m"></div><div id="app"></div></main>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 let words=[],wrong=[],q=null,saveOk=true,openW=null,show={p:false,v:false};
@@ -43,44 +57,43 @@ function loadDict(){return dict||(dict=new Promise((ok,no)=>{const x=document.cr
  x.onerror=()=>{dict=null;x.remove();no()};document.head.append(x)}))}
 const clean=v=>v.split('/').filter(x=>!x.startsWith('LT:')).slice(0,4).map(x=>x.replace(/\[[^\]]*\]/g,'').replace(/\S+\|/g,'')).join('; ');
 try{Object.assign(show,JSON.parse(localStorage.getItem('sotu_show')||'{}'))}catch(e){}
+let pref={mode:'card',dir:'vi'},picking=false;
+function pend(){try{return JSON.parse(localStorage.getItem('sotu_pend')||'[]').filter(x=>Date.now()-x.t<30000)}catch(e){return[]}}
+function setPend(a){try{localStorage.setItem('sotu_pend',JSON.stringify(a))}catch(e){}}
+async function fromLink(){
+ let h='';try{h=decodeURIComponent((location.hash.match(/^#add=(.+)$/)||[])[1]||'')}catch(e){}
+ if(!/^\p{Script=Han}{1,10}$/u.test(h))return;
+ history.replaceState(null,'',location.pathname);
+ let p='',v='';try{const e=(await loadDict()).get(h);if(e){p=mark(e[2]);v=clean(e[3])}}catch(e){}
+ setPend([...pend().filter(x=>x.h!==h),{h,p,v,t:Date.now()}]);
+ openW=h;if(!q)home('Đã thêm '+h+' vào sổ.')}
 function home(msg=''){q=null;
-app.innerHTML=`<textarea id="t" rows="4" placeholder="Mỗi dòng một từ, ví dụ:&#10;学习&#10;朋友 | péngyou | bạn bè"></textarea>
-<div class="row"><label>Tải file .txt / .csv <input type="file" id="f" accept=".txt,.csv,.tsv"></label></div>
-<details><summary>Sao lưu / chuyển máy</summary><div class="row"><button id="ex">Xuất JSON</button><label>Nhập JSON <input type="file" id="im" accept=".json"></label></div></details>
-<div class="row"><button class="p" id="add">Thêm và tra từ</button><span id="st" role="status">${esc(msg)}</span></div>
-${words.length?`<div class="row"><select id="mode"><option value="type">Gõ đáp án</option><option value="card">Flashcard</option></select>
-<select id="dir"><option value="vi">Hiện nghĩa Việt → chữ Hán</option><option value="zh">Hiện chữ Hán → nghĩa Việt</option></select></div>
-<div class="row"><button class="p" id="go">Học từ đã chọn</button><button id="gw">Ôn câu sai (${wrong.length})</button><button id="all">Chọn / bỏ tất cả</button><button id="rs">Học lại từ đã thuộc</button></div>
-<small>Sửa pinyin, nghĩa trực tiếp trong ô. Nhiều nghĩa cách nhau bằng dấu ; · Từ điển CVDICT © Phong Phan, CC BY-SA 4.0</small>`:'<p class="m">Chưa có từ nào. Thêm từ ở ô phía trên để bắt đầu.</p>'}
-<div class="row">Hiển thị: <label><input type="checkbox" data-s="p" ${show.p?'checked':''}> Pinyin</label><label><input type="checkbox" data-s="v" ${show.v?'checked':''}> Tiếng Việt</label></div>
-<div class="tiles">${words.map((w,i)=>`<div class="tile ${openW===w.h?'open':''}"><input type="checkbox" data-c="${i}" aria-label="Chọn ${esc(w.h)}" ${w.on?'checked':''}><button data-o="${i}" aria-expanded="${openW===w.h}">${show.p?`<span class="tp">${esc(w.p)}</span>`:''}<span lang="zh">${esc(w.h)}</span>${show.v?`<span class="tv">${esc(w.v.split(';')[0])}</span>`:''}</button><small>${w.ok?'✓':w.s!=null?w.s+'/3':''}</small></div>`).join('')}</div>
-${words.map((w,i)=>openW===w.h?`<div class="info"><b lang="zh">${esc(w.h)}</b><input data-p="${i}" value="${esc(w.p)}" placeholder="pinyin" aria-label="Pinyin"><input data-v="${i}" value="${esc(w.v)}" placeholder="nghĩa" aria-label="Nghĩa"><div class="row"><button data-say="${i}">🔊 Nghe</button><button data-x="${i}">Xoá từ</button></div></div>`:'').join('')}`;
-app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const h=words[b.dataset.o].h,t=$('#t').value;openW=openW===h?null:h;home();$('#t').value=t;if(openW)$('.info').scrollIntoView({block:'nearest'})});
-app.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{show[c.dataset.s]=c.checked;try{localStorage.setItem('sotu_show',JSON.stringify(show))}catch(e){}const t=$('#t').value;home();$('#t').value=t});
-app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(words[b.dataset.say].h));
-$('#f').onchange=async e=>{const f=e.target.files[0];if(f)$('#t').value=await f.text()};
+let added=false;for(const {h,p,v} of pend())if(!words.some(w=>w.h===h)){words.push({h,p,v,on:true});added=true}
+if(added)save();
+const sel=words.filter(w=>w.on).length,info=words.findIndex(w=>w.h===openW),w=words[info];
+app.innerHTML=`<div class="add"><textarea id="t" rows="1" placeholder="Thêm chữ Hán (mỗi dòng một từ)"></textarea><button class="p" id="add">Thêm</button></div>
+<div id="st" class="m" role="status">${esc(msg)}</div>
+<div class="games">${[['card','','Lật thẻ'],['type','','Gõ chữ'],['listen','','Nghe']].map(g=>`<button class="game ${g[0]}" data-g="${g[0]}" ${sel?'':'disabled'}><span>${g[1]}</span>${g[2]}</button>`).join('')}</div>
+<div class="bar2"><button id="dirb">${pref.dir==='vi'?'Việt → Hán':'Hán → Việt'} ⇄</button>
+<span>${sel}/${words.length} từ</span>
+<button id="pick" class="${picking?'p':''}">${picking?'Xong':'Chọn từ'}</button>
+<details ${show.open?'open':''}><summary>Hiển thị</summary><div class="menu"><label><input type="checkbox" data-s="p" ${show.p?'checked':''}> Pinyin</label><label><input type="checkbox" data-s="v" ${show.v?'checked':''}> Tiếng Việt</label></div></details></div>
+${picking?'<div class="row"><button id="all">Chọn / bỏ tất cả</button></div>':''}
+<div class="tiles">${words.map((w,i)=>`<button class="tile ${openW===w.h?'open':''} ${picking&&w.on?'on':''} ${w.ok?'done':''}" data-o="${i}">${show.p?`<small>${esc(w.p)}</small>`:''}<b lang="zh">${esc(w.h)}</b>${show.v?`<small>${esc(w.v.split(';')[0])}</small>`:''}${w.s!=null?`<em>${'●'.repeat(w.s)}${'○'.repeat(3-w.s)}</em>`:''}</button>`).join('')||'<p class="m">Thêm từ đầu tiên để bắt đầu học.</p>'}</div>
+${w&&!picking?`<div class="info"><b lang="zh">${esc(w.h)}</b><input data-p="${info}" value="${esc(w.p)}" placeholder="pinyin"><input data-v="${info}" value="${esc(w.v)}" placeholder="nghĩa"><div class="row"><button id="hear">Nghe</button><button id="del">Xoá</button></div></div>`:''}`;
+const redraw=()=>{const t=$('#t').value;home();$('#t').value=t};
 $('#add').onclick=add;
-$('#ex').onclick=exportJson;
-$('#im').onchange=async e=>{try{
- const d=JSON.parse(await e.target.files[0].text()),str=x=>typeof x==='string'?x:'';
- let n=0;for(const x of d.words){const h=str(x.h);if(!h)continue;const w={h,p:str(x.p),v:str(x.v),on:!!x.on,...(x.ok&&{ok:true}),...(Number.isInteger(x.s)&&{s:x.s})},i=words.findIndex(o=>o.h===h);if(i<0)words.push(w);else words[i]=w;n++}
- wrong=[...new Set([...wrong,...(d.wrong||[]).filter(str)])];save();home('Đã nhập '+n+' từ.');
-}catch(err){home('File JSON không đúng định dạng. Hãy chọn file đã xuất từ trang này.')}};
-app.oninput=e=>{const d=e.target.dataset;if(d.p)words[d.p].p=e.target.value;else if(d.v)words[d.v].v=e.target.value;else if(d.c)words[d.c].on=e.target.checked;else return;save()};
-if(!words.length)return;
-$('#rs').onclick=()=>{words.forEach(w=>{if(w.on)delete w.ok});save();home('Đã đặt lại các từ đang chọn.')};
-$('#go').onclick=()=>start(words.filter(w=>w.on));
-$('#gw').onclick=()=>start(words.filter(w=>wrong.includes(w.h)));
-$('#all').onclick=()=>{const v=!words.every(w=>w.on);words.forEach(w=>w.on=v);save();home()};
-app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const w=words.splice(b.dataset.x,1)[0];wrong=wrong.filter(h=>h!==w.h);save();home()});
+$('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();add()}};
+app.oninput=e=>{const d=e.target.dataset;if(d.p)words[d.p].p=e.target.value;else if(d.v)words[d.v].v=e.target.value;else return;save()};
+$('#dirb').onclick=()=>{pref.dir=pref.dir==='vi'?'zh':'vi';redraw()};
+$('#pick').onclick=()=>{picking=!picking;openW=null;redraw()};
+if(picking)$('#all').onclick=()=>{const v=!words.every(w=>w.on);words.forEach(w=>w.on=v);save();redraw()};
+app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{pref.mode=b.dataset.g;start(words.filter(w=>w.on))});
+app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const x=words[b.dataset.o];if(picking){x.on=!x.on;save()}else openW=openW===x.h?null:x.h;beep([520]);redraw()});
+app.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{show[c.dataset.s]=c.checked;show.open=true;try{localStorage.setItem('sotu_show',JSON.stringify({p:show.p,v:show.v}))}catch(e){}redraw()});
+if(w&&!picking){$('#hear').onclick=()=>say(w.h);$('#del').onclick=()=>{words.splice(info,1);setPend(pend().filter(x=>x.h!==w.h));wrong=wrong.filter(h=>h!==w.h);openW=null;save();redraw()}}
 }
 
-async function exportJson(){
-const filename='so-tu.json',data=JSON.stringify({words,wrong},null,1);
-try{
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click();
-}catch(e){$('#st').textContent='Chưa xuất được file.'}
-}
 async function add(){
 for(const line of $('#t').value.split('\n')){
  const [h,p='',v='']=line.split(/[|\t,]/).map(s=>s.trim());
@@ -97,30 +110,39 @@ try{const m=await loadDict();let miss=0;
 catch(e){home('Không mở được từ điển. Kiểm tra file dict.js (đúng tên) nằm cùng thư mục với index.html.')}
 }
 function start(list){
-list=list.filter(w=>w.v&&!w.ok);
-if(!list.length){$('#st').textContent='Không còn từ nào cần học. Bấm "Học lại từ đã thuộc" nếu muốn ôn.';$('#st').scrollIntoView();return}
-q={list:list.sort(()=>Math.random()-.5),i:0,right:0,miss:new Set,mode:$('#mode').value,dir:$('#dir').value};
+list=list.filter(w=>w.v);const todo=list.filter(w=>!w.ok);if(todo.length)list=todo;
+if(!list.length){$('#st').textContent='Các từ đang chọn chưa có nghĩa.';$('#st').scrollIntoView();return}
+q={list:list.sort(()=>Math.random()-.5),i:0,right:0,miss:new Set,mode:pref.mode,dir:pref.dir,combo:0};
 app.oninput=null;card();
 }
 const norm=s=>s.normalize('NFC').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[\s.!?。！？]+/g,' ').trim();
 
-function say(t){try{const s=speechSynthesis,u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.8;const v=s.getVoices().find(v=>/^(zh[-_]CN|cmn)/i.test(v.lang));if(v)u.voice=v;s.cancel();s.speak(u)}catch(e){}}
+function say(t,lang='zh-CN'){try{const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=lang==='zh-CN'?.8:1;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const hasVi=()=>{try{return speechSynthesis.getVoices().some(v=>/^vi/i.test(v.lang))}catch(e){return false}};
+let ac,mute=false;try{mute=localStorage.getItem('sotu_mute')==='1'}catch(e){}
+function beep(notes,type='sine'){if(mute)return;try{ac=ac||new AudioContext();ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+function party(){const c=document.createElement('i');c.className='fx';c.textContent='好';document.body.append(c);setTimeout(()=>c.remove(),1800)}
 function card(){
 if(q.i>=q.list.length){
  const miss=words.filter(w=>q.miss.has(w.h));
+ party();beep([523,659,784,1047]);
  app.innerHTML=`<h2>Xong! Đúng ${q.right}/${q.list.length} lượt</h2>${miss.length?'<p>Những từ từng sai trong lượt này:</p>':''}${miss.map(w=>`<p><b lang="zh">${esc(w.h)}</b> ${esc(w.p)}: ${esc(w.v)}</p>`).join('')}
  <div class="row"><button id="home">Về danh sách</button></div>${saveOk?'':'<p class="bad">Trình duyệt không lưu được dữ liệu.</p>'}`;
  $('#home').onclick=()=>home();
  return}
-const w=q.list[q.i],zh=q.dir==='zh',type=q.mode==='type';
-app.innerHTML=`<div class="row"><span>Còn ${q.list.length-q.i} lượt${w.s!=null?` · đúng liên tiếp ${w.s}/3`:''}</span><button id="home">Dừng</button></div>
-<div class="grid"><div class="${zh?'big':'vi'}" ${zh?'lang="zh"':''}>${esc(zh?w.h:w.v)}</div><div id="ans" aria-live="polite"></div></div>
+const w=q.list[q.i],zh=q.dir==='zh',type=q.mode!=='card',listen=q.mode==='listen';
+const vi=w.v.replace(/\([^)]*\)/g,'').split(';').slice(0,2).join(', ');
+const prompt=()=>zh?say(w.h):say(vi,'vi-VN');
+app.innerHTML=`<div class="hud"><button id="home" aria-label="Thoát">✕</button><span>còn ${q.list.length-q.i}</span><span>${q.combo>1?'chuỗi '+q.combo:''}</span></div>
+<div class="bar"><i style="width:${q.i/q.list.length*100}%"></i></div>
+<div class="grid ${q.mode}">${listen?`<button id="play" class="play" aria-label="Nghe đề">Nghe</button>${!zh&&!hasVi()?`<small>Máy chưa có giọng Việt</small><div class="vi">${esc(w.v)}</div>`:''}`:`<div class="${zh?'big':'vi'}" ${zh?'lang="zh"':''}>${esc(zh?w.h:w.v)}</div>`}<div id="ans" aria-live="polite"></div></div>
 ${type?`<input id="in" class="wide" autocomplete="off" placeholder="${zh?'Gõ nghĩa tiếng Việt':'Gõ chữ Hán'} rồi nhấn Enter">`:''}
 <div class="row" id="act"><button class="p" id="chk">${type?'Kiểm tra':'Lật thẻ'}</button></div>`;
 $('#home').onclick=()=>home();
 const full=`<div class="${zh?'vi':'big'}">${esc(zh?w.v:w.h)}</div><div>${esc(w.p)}</div>`;
 const done=ok=>{
  const x=words.find(o=>o.h===w.h)||w;
+ q.combo=ok?q.combo+1:0;
  if(ok){q.right++;
   if(x.s!=null)x.s++;
   if(x.s==null||x.s>=3){x.ok=true;delete x.s;wrong=wrong.filter(h=>h!==x.h)}
@@ -128,19 +150,30 @@ const done=ok=>{
  // chưa thuộc thì hỏi lại sau vài từ
  if(!x.ok)q.list.splice(q.i+3+Math.floor(Math.random()*3),0,x);
  save();q.i++;card()};
-const hear=()=>{const b=document.createElement('button');b.textContent='🔊 Nghe lại';b.onclick=()=>say(w.h);$('#act').append(b);say(w.h)};
+const hear=()=>{const b=document.createElement('button');b.textContent='Nghe lại';b.onclick=()=>say(w.h);$('#act').append(b);say(w.h)};
 const check=()=>{
- if(!type){$('#ans').innerHTML=full;$('#act').innerHTML='<button id="y">Mình nhớ</button><button id="n">Chưa nhớ</button>';$('#y').onclick=()=>done(true);$('#n').onclick=()=>done(false);hear();return}
+ if(!type){$('.grid').classList.add('flip');$('#ans').innerHTML=full;$('#act').innerHTML='<button id="y">Nhớ</button><button id="n">Chưa nhớ</button>';$('#y').onclick=()=>done(true);$('#n').onclick=()=>done(false);hear();return}
  const a=norm($('#in').value);if(!a)return;
  const ok=zh?w.v.split(/[;,/]/).map(norm).includes(a)||norm(w.v)===a:a.replace(/ /g,'')===w.h.replace(/\s/g,'');
  $('#in').readOnly=true;
+ $('.grid').classList.add(ok?'yes':'no');ok?beep([660,880,1320]):beep([220,160],'square');
  $('#ans').innerHTML=`<p class="${ok?'ok':'bad'}">${ok?'Đúng':'Sai'}</p>`+full;
  $('#act').innerHTML='<button class="p" id="nx">Tiếp</button>'+(!ok&&zh?'<button id="ov">Ý mình đúng, tính là đúng</button>':'');
- $('#nx').onclick=()=>done(ok);if($('#ov'))$('#ov').onclick=()=>done(true);$('#nx').focus();hear();
+ $('#nx').onclick=()=>done(ok);if($('#ov'))$('#ov').onclick=()=>done(true);$('#nx').focus();setTimeout(hear,350);
 };
 $('#chk').onclick=check;
+if(listen){$('#play').onclick=prompt;prompt()}
 if(type){$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.target.readOnly){e.preventDefault();check()}};$('#in').focus()}
 }
 home();
+// Nhạc nền: phát music.mp3 nếu có, không thì tự tạo giai điệu ngũ cung
+const song=new Audio('music.mp3');song.loop=true;song.volume=.2;
+let playing=false,loop=null,step=0;const tune=[523,587,659,784,880,784,659,587,523,0,659,784,880,1047,880,0];
+function synth(){if(loop||!playing)return;ac=ac||new AudioContext();ac.resume();loop=setInterval(()=>{const f=tune[step++%tune.length];if(!f||speechSynthesis.speaking)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.9)},420)}
+$('#mus').onclick=()=>{playing=!playing;$('#mus').textContent=playing?'Nhạc: bật':'Nhạc: tắt';
+ if(playing)song.play().catch(synth);else{song.pause();clearInterval(loop);loop=null}};
+fromLink();window.onhashchange=fromLink;
+const snd=()=>$('#snd').textContent=mute?'Âm: tắt':'Âm: bật';snd();
+$('#snd').onclick=()=>{mute=!mute;try{localStorage.setItem('sotu_mute',mute?'1':'0')}catch(e){}snd();beep([880])};
 </script><script type="module" src="sync.js"></script>
 </body></html>
