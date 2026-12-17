@@ -45,6 +45,7 @@ aside{position:sticky;top:12px}.info,.hint{border:2px solid var(--red);border-ra
 .info b{font-size:3rem;text-align:center}.tile.done b{color:var(--ink)}
 @media(max-width:640px){.split{display:block}aside{top:auto;bottom:8px;margin-top:12px}.hint{display:none}.info b{font-size:2rem}}
 select{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--red);border-radius:8px;padding:6px 8px}.bar2{flex-wrap:wrap}
+#size{width:6em;text-align:center;border:1.5px solid var(--red);border-radius:8px;padding:6px;margin-left:8px}
 </style></head><body><main>
 <header><span lang="zh">学中文</span><h1>Sổ từ tiếng Trung</h1><button id="mus" aria-label="Bật tắt nhạc nền">Nhạc: tắt</button><button id="snd" aria-label="Bật tắt âm hiệu"></button></header><div id="acc" class="m"></div><div id="app"></div></main>
 <script>
@@ -87,12 +88,13 @@ function home(msg=''){q=null;
 let added=false;for(const {h,p,v} of pend())if(!words.some(w=>w.h===h)){words.push({h,p,v,on:true});added=true}
 if(added)save();
 const sel=words.filter(w=>w.on).length,info=words.findIndex(w=>w.h===openW),w=words[info];
-app.innerHTML=`<div class="add"><textarea id="t" rows="1" placeholder="Thêm chữ Hán (1 từ/dòng)"></textarea><button class="p" id="add">Thêm</button></div>
+app.innerHTML=`<div class="add"><textarea id="t" rows="1" placeholder="Thêm chữ Hán (mỗi dòng một từ)"></textarea><button class="p" id="add">Thêm</button></div>
 <div id="st" class="m" role="status">${esc(msg)}</div>
+<div class="row"><label>Số từ mỗi bài <input type="number" id="size" min="1" step="1" inputmode="numeric" list="sizes" value="${size||''}" placeholder="Tất cả"></label><datalist id="sizes"><option value="5"><option value="10"><option value="20"><option value="30"></datalist></div>
 <div class="games">${[['card','','Lật thẻ'],['type','','Gõ chữ'],['listen','','Nghe']].map(g=>`<button class="game ${g[0]}" data-g="${g[0]}" ${sel?'':'disabled'}><span>${g[1]}</span>${g[2]}</button>`).join('')}</div>
 <div class="bar2"><button id="dirb">${pref.dir==='vi'?'Việt → Hán':'Hán → Việt'} ⇄</button>
 <span>${sel}/${words.length} từ</span>
-<select id="sort" aria-label="Sắp xếp">${[['old','Cũ nhất'],['new','Mới nhất'],['pinyin','Pinyin A-Z'],['weak','Chưa thuộc trước']].map(o=>`<option value="${o[0]}" ${order===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+<select id="sort" aria-label="Sắp xếp">${[['old','Cũ trước'],['new','Mới trước'],['pinyin','Pinyin A-Z'],['weak','Chưa thuộc trước']].map(o=>`<option value="${o[0]}" ${order===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
 <button id="pick" class="${picking?'p':''}">${picking?'Xong':'Chọn từ'}</button>
 <details ${show.open?'open':''}><summary>Hiển thị</summary><div class="menu"><label><input type="checkbox" data-s="p" ${show.p?'checked':''}> Pinyin</label><label><input type="checkbox" data-s="v" ${show.v?'checked':''}> Tiếng Việt</label></div></details></div>
 ${picking?'<div class="row"><button id="all">Chọn / bỏ tất cả</button></div>':''}
@@ -103,6 +105,7 @@ $('#add').onclick=add;
 $('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();add()}};
 app.oninput=e=>{const d=e.target.dataset;if(d.p)words[d.p].p=e.target.value;else if(d.v)words[d.v].v=e.target.value;else return;save()};
 $('#sort').onchange=e=>{order=e.target.value;try{localStorage.setItem('sotu_sort',order)}catch(x){}redraw()};
+$('#size').oninput=e=>{e.stopPropagation();size=Math.max(0,Math.floor(+e.target.value)||0);try{localStorage.setItem('sotu_size',size)}catch(x){}};
 $('#dirb').onclick=()=>{pref.dir=pref.dir==='vi'?'zh':'vi';redraw()};
 $('#pick').onclick=()=>{picking=!picking;openW=null;redraw()};
 if(picking)$('#all').onclick=()=>{const v=!words.every(w=>w.on);words.forEach(w=>w.on=v);save();redraw()};
@@ -127,8 +130,18 @@ try{const m=await loadDict();let miss=0;
  save();home(miss?miss+' từ không có trong từ điển, bạn điền tay nhé.':'Đã tra xong.')}
 catch(e){home('Không mở được từ điển. Kiểm tra file dict.js (đúng tên) nằm cùng thư mục với index.html.')}
 }
+let size=10;try{const v=localStorage.getItem('sotu_size');if(v!==null)size=+v}catch(e){}
+// 40% suất cho từ hay sai nhất, còn lại cho từ lâu chưa gặp nhất (t nhỏ nhất) nên từ nào cũng tới lượt
+function pickWords(list){
+ if(!size||list.length<=size)return list;
+ const fail=w=>w.f||(w.s!=null?1:0),seen=w=>w.t||0;
+ const mix=[...list].sort(()=>Math.random()-.5);
+ const hard=mix.filter(w=>fail(w)).sort((a,b)=>fail(b)-fail(a)||seen(a)-seen(b)).slice(0,Math.floor(size*.4));
+ const rest=mix.filter(w=>!hard.includes(w)).sort((a,b)=>seen(a)-seen(b)).slice(0,size-hard.length);
+ return [...hard,...rest]}
 function start(list){
 list=list.filter(w=>w.v);const todo=list.filter(w=>!w.ok);if(todo.length)list=todo;
+list=pickWords(list);
 if(!list.length){$('#st').textContent='Các từ đang chọn chưa có nghĩa.';$('#st').scrollIntoView();return}
 q={list:list.sort(()=>Math.random()-.5),i:0,right:0,miss:new Set,mode:pref.mode,dir:pref.dir,combo:0};
 app.oninput=null;card();
@@ -159,6 +172,7 @@ $('#home').onclick=()=>home();
 const full=`<div class="${zh?'vi':'big'}">${esc(zh?w.v:w.h)}</div><div>${esc(w.p)}</div>`;
 const done=ok=>{
  const x=words.find(o=>o.h===w.h)||w;
+ x.t=Date.now();if(!ok)x.f=(x.f||0)+1;
  q.combo=ok?q.combo+1:0;
  if(ok){q.right++;
   if(x.s!=null)x.s++;
@@ -175,7 +189,7 @@ const check=()=>{
  $('#in').readOnly=true;
  $('.grid').classList.add(ok?'yes':'no');ok?beep([660,880,1320]):beep([220,160],'square');
  $('#ans').innerHTML=`<p class="${ok?'ok':'bad'}">${ok?'Đúng':'Sai'}</p>`+full;
- $('#act').innerHTML='<button class="p" id="nx">Tiếp</button>'+(!ok&&zh?'<button id="ov">Ý mình đúng</button>':'');
+ $('#act').innerHTML='<button class="p" id="nx">Tiếp</button>'+(!ok&&zh?'<button id="ov">Ý mình đúng, tính là đúng</button>':'');
  $('#nx').onclick=()=>done(ok);if($('#ov'))$('#ov').onclick=()=>done(true);$('#nx').focus();setTimeout(hear,350);
 };
 $('#chk').onclick=check;
