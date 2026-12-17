@@ -39,6 +39,11 @@ button.p{background:var(--red);color:#fff}button.p:hover{color:#fff}.bar i{backg
 button,summary{border:1.5px solid var(--red);border-radius:8px;padding:6px 14px}
 .game{border-width:2px;padding:14px 4px}.tile{border:1px solid color-mix(in srgb,var(--red) 45%,transparent);border-radius:0;padding:4px}
 header button{border-color:#fff}.play{border:2px solid var(--red);border-radius:50%}
+main{max-width:900px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;margin-top:16px}.split .tiles{margin:0}
+aside{position:sticky;top:12px}.info,.hint{border:2px solid var(--red);border-radius:10px;padding:16px;margin:0;background:var(--bg)}.hint{border-width:1px}
+.info b{font-size:3rem;text-align:center}.tile.done b{color:var(--ink)}
+@media(max-width:640px){.split{display:block}aside{top:auto;bottom:8px;margin-top:12px}.hint{display:none}.info b{font-size:2rem}}
 </style></head><body><main>
 <header><span lang="zh">学中文</span><h1>Sổ từ tiếng Trung</h1><button id="mus" aria-label="Bật tắt nhạc nền">Nhạc: tắt</button><button id="snd" aria-label="Bật tắt âm hiệu"></button></header><div id="acc" class="m"></div><div id="app"></div></main>
 <script>
@@ -82,8 +87,8 @@ app.innerHTML=`<div class="add"><textarea id="t" rows="1" placeholder="Thêm ch�
 <button id="pick" class="${picking?'p':''}">${picking?'Xong':'Chọn từ'}</button>
 <details ${show.open?'open':''}><summary>Hiển thị</summary><div class="menu"><label><input type="checkbox" data-s="p" ${show.p?'checked':''}> Pinyin</label><label><input type="checkbox" data-s="v" ${show.v?'checked':''}> Tiếng Việt</label></div></details></div>
 ${picking?'<div class="row"><button id="all">Chọn / bỏ tất cả</button></div>':''}
-<div class="tiles">${words.map((w,i)=>`<button class="tile ${openW===w.h?'open':''} ${picking&&w.on?'on':''} ${w.ok?'done':''}" data-o="${i}">${show.p?`<small>${esc(w.p)}</small>`:''}<b lang="zh">${esc(w.h)}</b>${show.v?`<small>${esc(w.v.split(';')[0])}</small>`:''}${w.s!=null?`<em>${'●'.repeat(w.s)}${'○'.repeat(3-w.s)}</em>`:''}</button>`).join('')||'<p class="m">Thêm từ đầu tiên để bắt đầu học.</p>'}</div>
-${w&&!picking?`<div class="info"><b lang="zh">${esc(w.h)}</b><input data-p="${info}" value="${esc(w.p)}" placeholder="pinyin"><input data-v="${info}" value="${esc(w.v)}" placeholder="nghĩa"><div class="row"><button id="hear">Nghe</button><button id="del">Xoá</button></div></div>`:''}`;
+<div class="split"><div class="tiles">${words.map((w,i)=>`<button class="tile ${openW===w.h?'open':''} ${picking&&w.on?'on':''} ${w.ok?'done':''}" data-o="${i}">${show.p?`<small>${esc(w.p)}</small>`:''}<b lang="zh">${esc(w.h)}</b>${show.v?`<small>${esc(w.v.split(';')[0])}</small>`:''}${w.s!=null?`<em>${'●'.repeat(w.s)}${'○'.repeat(3-w.s)}</em>`:''}</button>`).join('')||'<p class="m">Thêm từ đầu tiên để bắt đầu học.</p>'}</div>
+<aside>${w&&!picking?`<div class="info"><b lang="zh">${esc(w.h)}</b><input data-p="${info}" value="${esc(w.p)}" placeholder="pinyin"><input data-v="${info}" value="${esc(w.v)}" placeholder="nghĩa"><div class="row"><button id="hear">Nghe</button><button id="del">Xoá</button></div></div>`:'<p class="m hint">Bấm vào một chữ để xem pinyin và nghĩa.</p>'}</aside></div>`;
 const redraw=()=>{const t=$('#t').value;home();$('#t').value=t};
 $('#add').onclick=add;
 $('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();add()}};
