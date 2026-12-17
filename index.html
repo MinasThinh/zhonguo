@@ -44,6 +44,7 @@ main{max-width:900px}
 aside{position:sticky;top:12px}.info,.hint{border:2px solid var(--red);border-radius:10px;padding:16px;margin:0;background:var(--bg)}.hint{border-width:1px}
 .info b{font-size:3rem;text-align:center}.tile.done b{color:var(--ink)}
 @media(max-width:640px){.split{display:block}aside{top:auto;bottom:8px;margin-top:12px}.hint{display:none}.info b{font-size:2rem}}
+select{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--red);border-radius:8px;padding:6px 8px}.bar2{flex-wrap:wrap}
 </style></head><body><main>
 <header><span lang="zh">学中文</span><h1>Sổ từ tiếng Trung</h1><button id="mus" aria-label="Bật tắt nhạc nền">Nhạc: tắt</button><button id="snd" aria-label="Bật tắt âm hiệu"></button></header><div id="acc" class="m"></div><div id="app"></div></main>
 <script>
@@ -75,24 +76,33 @@ async function fromLink(){
  let p='',v='';try{const e=(await loadDict()).get(h);if(e){p=mark(e[2]);v=clean(e[3])}}catch(e){}
  setPend([...pend().filter(x=>x.h!==h),{h,p,v,t:Date.now()}]);
  openW=h;if(!q)home('Đã thêm '+h+' vào sổ.')}
+let order='old';try{order=localStorage.getItem('sotu_sort')||'old'}catch(e){}
+function sorted(){
+ const a=words.map((w,i)=>[w,i]),rank=w=>w.s!=null?0:w.ok?2:1;
+ if(order==='new')a.reverse();
+ else if(order==='pinyin')a.sort((x,y)=>(x[0].p||'~').localeCompare(y[0].p||'~','en'));
+ else if(order==='weak')a.sort((x,y)=>rank(x[0])-rank(y[0]));
+ return a}
 function home(msg=''){q=null;
 let added=false;for(const {h,p,v} of pend())if(!words.some(w=>w.h===h)){words.push({h,p,v,on:true});added=true}
 if(added)save();
 const sel=words.filter(w=>w.on).length,info=words.findIndex(w=>w.h===openW),w=words[info];
-app.innerHTML=`<div class="add"><textarea id="t" rows="1" placeholder="Thêm chữ Hán (mỗi dòng một từ)"></textarea><button class="p" id="add">Thêm</button></div>
+app.innerHTML=`<div class="add"><textarea id="t" rows="1" placeholder="Thêm chữ Hán (1 từ/dòng)"></textarea><button class="p" id="add">Thêm</button></div>
 <div id="st" class="m" role="status">${esc(msg)}</div>
 <div class="games">${[['card','','Lật thẻ'],['type','','Gõ chữ'],['listen','','Nghe']].map(g=>`<button class="game ${g[0]}" data-g="${g[0]}" ${sel?'':'disabled'}><span>${g[1]}</span>${g[2]}</button>`).join('')}</div>
 <div class="bar2"><button id="dirb">${pref.dir==='vi'?'Việt → Hán':'Hán → Việt'} ⇄</button>
 <span>${sel}/${words.length} từ</span>
+<select id="sort" aria-label="Sắp xếp">${[['old','Cũ nhất'],['new','Mới nhất'],['pinyin','Pinyin A-Z'],['weak','Chưa thuộc trước']].map(o=>`<option value="${o[0]}" ${order===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
 <button id="pick" class="${picking?'p':''}">${picking?'Xong':'Chọn từ'}</button>
 <details ${show.open?'open':''}><summary>Hiển thị</summary><div class="menu"><label><input type="checkbox" data-s="p" ${show.p?'checked':''}> Pinyin</label><label><input type="checkbox" data-s="v" ${show.v?'checked':''}> Tiếng Việt</label></div></details></div>
 ${picking?'<div class="row"><button id="all">Chọn / bỏ tất cả</button></div>':''}
-<div class="split"><div class="tiles">${words.map((w,i)=>`<button class="tile ${openW===w.h?'open':''} ${picking&&w.on?'on':''} ${w.ok?'done':''}" data-o="${i}">${show.p?`<small>${esc(w.p)}</small>`:''}<b lang="zh">${esc(w.h)}</b>${show.v?`<small>${esc(w.v.split(';')[0])}</small>`:''}${w.s!=null?`<em>${'●'.repeat(w.s)}${'○'.repeat(3-w.s)}</em>`:''}</button>`).join('')||'<p class="m">Thêm từ đầu tiên để bắt đầu học.</p>'}</div>
+<div class="split"><div class="tiles">${sorted().map(([w,i])=>`<button class="tile ${openW===w.h?'open':''} ${picking&&w.on?'on':''} ${w.ok?'done':''}" data-o="${i}">${show.p?`<small>${esc(w.p)}</small>`:''}<b lang="zh">${esc(w.h)}</b>${show.v?`<small>${esc(w.v.split(';')[0])}</small>`:''}${w.s!=null?`<em>${'●'.repeat(w.s)}${'○'.repeat(3-w.s)}</em>`:''}</button>`).join('')||'<p class="m">Thêm từ đầu tiên để bắt đầu học.</p>'}</div>
 <aside>${w&&!picking?`<div class="info"><b lang="zh">${esc(w.h)}</b><input data-p="${info}" value="${esc(w.p)}" placeholder="pinyin"><input data-v="${info}" value="${esc(w.v)}" placeholder="nghĩa"><div class="row"><button id="hear">Nghe</button><button id="del">Xoá</button></div></div>`:'<p class="m hint">Bấm vào một chữ để xem pinyin và nghĩa.</p>'}</aside></div>`;
 const redraw=()=>{const t=$('#t').value;home();$('#t').value=t};
 $('#add').onclick=add;
 $('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();add()}};
 app.oninput=e=>{const d=e.target.dataset;if(d.p)words[d.p].p=e.target.value;else if(d.v)words[d.v].v=e.target.value;else return;save()};
+$('#sort').onchange=e=>{order=e.target.value;try{localStorage.setItem('sotu_sort',order)}catch(x){}redraw()};
 $('#dirb').onclick=()=>{pref.dir=pref.dir==='vi'?'zh':'vi';redraw()};
 $('#pick').onclick=()=>{picking=!picking;openW=null;redraw()};
 if(picking)$('#all').onclick=()=>{const v=!words.every(w=>w.on);words.forEach(w=>w.on=v);save();redraw()};
@@ -165,7 +175,7 @@ const check=()=>{
  $('#in').readOnly=true;
  $('.grid').classList.add(ok?'yes':'no');ok?beep([660,880,1320]):beep([220,160],'square');
  $('#ans').innerHTML=`<p class="${ok?'ok':'bad'}">${ok?'Đúng':'Sai'}</p>`+full;
- $('#act').innerHTML='<button class="p" id="nx">Tiếp</button>'+(!ok&&zh?'<button id="ov">Ý mình đúng, tính là đúng</button>':'');
+ $('#act').innerHTML='<button class="p" id="nx">Tiếp</button>'+(!ok&&zh?'<button id="ov">Ý mình đúng</button>':'');
  $('#nx').onclick=()=>done(ok);if($('#ov'))$('#ov').onclick=()=>done(true);$('#nx').focus();setTimeout(hear,350);
 };
 $('#chk').onclick=check;
