@@ -36,6 +36,9 @@ header{background:var(--red);color:#fff;border:0;border-bottom:4px solid var(--g
 .games{gap:10px}.game{flex:1;padding:14px 4px;border:2px solid var(--red);border-radius:10px;color:var(--red)}.game:hover{background:var(--red);color:#fff}
 .tile.open,.tile.on{background:color-mix(in srgb,var(--gold) 28%,transparent)}.tile em{color:var(--gold)}
 button.p{background:var(--red);color:#fff}button.p:hover{color:#fff}.bar i{background:var(--gold)}
+button,summary{border:1.5px solid var(--red);border-radius:8px;padding:6px 14px}
+.game{border-width:2px;padding:14px 4px}.tile{border:1px solid color-mix(in srgb,var(--red) 45%,transparent);border-radius:0;padding:4px}
+header button{border-color:#fff}.play{border:2px solid var(--red);border-radius:50%}
 </style></head><body><main>
 <header><span lang="zh">学中文</span><h1>Sổ từ tiếng Trung</h1><button id="mus" aria-label="Bật tắt nhạc nền">Nhạc: tắt</button><button id="snd" aria-label="Bật tắt âm hiệu"></button></header><div id="acc" class="m"></div><div id="app"></div></main>
 <script>
@@ -130,12 +133,11 @@ if(q.i>=q.list.length){
  <div class="row"><button id="home">Về danh sách</button></div>${saveOk?'':'<p class="bad">Trình duyệt không lưu được dữ liệu.</p>'}`;
  $('#home').onclick=()=>home();
  return}
-const w=q.list[q.i],zh=q.dir==='zh',type=q.mode!=='card',listen=q.mode==='listen';
-const vi=w.v.replace(/\([^)]*\)/g,'').split(';').slice(0,2).join(', ');
-const prompt=()=>zh?say(w.h):say(vi,'vi-VN');
+const w=q.list[q.i],zh=q.dir==='zh'&&q.mode!=='listen',type=q.mode!=='card',listen=q.mode==='listen';
+const prompt=()=>say(w.h);
 app.innerHTML=`<div class="hud"><button id="home" aria-label="Thoát">✕</button><span>còn ${q.list.length-q.i}</span><span>${q.combo>1?'chuỗi '+q.combo:''}</span></div>
 <div class="bar"><i style="width:${q.i/q.list.length*100}%"></i></div>
-<div class="grid ${q.mode}">${listen?`<button id="play" class="play" aria-label="Nghe đề">Nghe</button>${!zh&&!hasVi()?`<small>Máy chưa có giọng Việt</small><div class="vi">${esc(w.v)}</div>`:''}`:`<div class="${zh?'big':'vi'}" ${zh?'lang="zh"':''}>${esc(zh?w.h:w.v)}</div>`}<div id="ans" aria-live="polite"></div></div>
+<div class="grid ${q.mode}">${listen?`<button id="play" class="play" aria-label="Nghe đề">Nghe</button>`:`<div class="${zh?'big':'vi'}" ${zh?'lang="zh"':''}>${esc(zh?w.h:w.v)}</div>`}<div id="ans" aria-live="polite"></div></div>
 ${type?`<input id="in" class="wide" autocomplete="off" placeholder="${zh?'Gõ nghĩa tiếng Việt':'Gõ chữ Hán'} rồi nhấn Enter">`:''}
 <div class="row" id="act"><button class="p" id="chk">${type?'Kiểm tra':'Lật thẻ'}</button></div>`;
 $('#home').onclick=()=>home();
