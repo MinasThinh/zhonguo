@@ -46,8 +46,42 @@ aside{position:sticky;top:12px}.info,.hint{border:2px solid var(--red);border-ra
 @media(max-width:640px){.split{display:block}aside{top:auto;bottom:8px;margin-top:12px}.hint{display:none}.info b{font-size:2rem}}
 select{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--red);border-radius:8px;padding:6px 8px}.bar2{flex-wrap:wrap}
 #size{width:6em;text-align:center;border:1.5px solid var(--red);border-radius:8px;padding:6px;margin-left:8px}
+#helpb{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--red);color:#fff;box-shadow:0 2px 8px #0004}
+#help{width:min(560px,92vw);max-height:85vh;border:2px solid var(--red);border-radius:12px;background:var(--bg);color:var(--ink);padding:18px 22px}#help::backdrop{background:#0008}
+#help form{position:sticky;top:0;float:right}#help form button{background:var(--bg)}#help h2{margin-top:0}#help h3{color:var(--red);margin-bottom:4px}#help li{margin:6px 0}
+body{padding-bottom:70px}@media(max-width:640px){aside{bottom:64px}}
 </style></head><body><main>
 <header><span lang="zh">学中文</span><h1>Sổ từ tiếng Trung</h1><button id="mus" aria-label="Bật tắt nhạc nền">Nhạc: tắt</button><button id="snd" aria-label="Bật tắt âm hiệu"></button></header><div id="acc" class="m"></div><div id="app"></div></main>
+<button id="helpb" onclick="document.getElementById('help').showModal()">? Hướng dẫn</button>
+<dialog id="help" aria-labelledby="ht">
+<form method="dialog"><button aria-label="Đóng">Đóng</button></form>
+<h2 id="ht">Hướng dẫn sử dụng</h2>
+<h3>Bắt đầu trong 3 bước</h3>
+<ol><li>Bấm <b>Đăng nhập Google</b> để từ của bạn được lưu và xem được trên máy khác.</li>
+<li>Gõ chữ Hán vào ô trên cùng rồi nhấn <b>Enter</b> (hoặc nút <b>Thêm</b>). Pinyin và nghĩa tự hiện. Muốn thêm nhiều từ thì dán mỗi từ một dòng.</li>
+<li>Bấm <b>Lật thẻ</b>, <b>Gõ chữ</b> hoặc <b>Nghe</b> để học.</li></ol>
+<h3>Ba cách học</h3>
+<ul><li><b>Lật thẻ:</b> tự nhớ đáp án, lật thẻ, rồi chọn “Nhớ” hoặc “Chưa nhớ”. Phím tắt: <b>Space</b> lật thẻ, <b>Z</b> nhớ, <b>M</b> chưa nhớ, <b>B</b> nghe lại.</li>
+<li><b>Gõ chữ:</b> nhìn chữ Hán rồi gõ lại đúng chữ đó. Cần bộ gõ tiếng Trung. Nhấn <b>Enter</b> để kiểm tra, <b>Enter</b> lần nữa để sang từ khác.</li>
+<li><b>Nghe:</b> máy đọc tiếng Trung một lần khi vào từ, bạn gõ chữ Hán vừa nghe. Bấm nút <b>Nghe</b> hoặc nhấn <b>Ctrl</b> để nghe lại. Trả lời xong máy không đọc thêm.</li></ul>
+<p>Nút <b>Lật thẻ: Việt ⇄ Hán</b> chỉ đổi chiều của chế độ Lật thẻ.</p>
+<h3>Máy chọn từ thế nào?</h3>
+<ul><li>Trả lời đúng ngay thì từ được coi là <b>đã thuộc</b> và tạm nghỉ.</li>
+<li>Trả lời sai thì từ quay lại cho đến khi bạn đúng <b>3 lần liên tiếp</b> (●●●).</li>
+<li><b>Số từ mỗi bài:</b> để trống là học tất cả. Nếu nhập số nhỏ hơn, máy ưu tiên một phần cho từ hay sai, phần còn lại xoay vòng để từ nào cũng tới lượt.</li>
+<li>Khi mọi từ đã thuộc, bấm học là ôn lại.</li></ul>
+<h3>Quản lý từ</h3>
+<ul><li>Bấm vào một chữ để xem, sửa, nghe hoặc xoá.</li>
+<li><b>Chọn từ:</b> chỉ những ô được tô màu mới đưa vào bài học. Chọn xong bấm “Xong”.</li>
+<li><b>Sắp xếp</b> đổi thứ tự danh sách. <b>Hiển thị</b> bật tắt pinyin và tiếng Việt trên ô chữ.</li>
+<li>Từ không có trong từ điển thì tự điền pinyin và nghĩa. Nhiều nghĩa cách nhau bằng dấu ;</li></ul>
+<h3>Mẹo</h3>
+<ul><li><b>Nhạc</b> và <b>Âm</b> ở đầu trang để bật tắt nhạc nền và tiếng hiệu ứng.</li>
+<li>Không nghe được giọng đọc: cài thêm giọng tiếng Trung trong phần cài đặt của máy.</li>
+<li>Nếu đã cài tiện ích Chrome: bôi đen chữ Hán trên web bất kỳ, chuột phải, chọn “Thêm vào sổ từ”.</li></ul>
+<p><small>Từ điển: CVDICT © Phong Phan, CC BY-SA 4.0</small></p>
+</dialog>
+
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 let words=[],wrong=[],q=null,saveOk=true,openW=null,show={p:false,v:false};
@@ -67,6 +101,9 @@ function loadDict(){return dict||(dict=new Promise((ok,no)=>{const x=document.cr
  x.onerror=()=>{dict=null;x.remove();no()};document.head.append(x)}))}
 const clean=v=>v.split('/').filter(x=>!x.startsWith('LT:')).slice(0,4).map(x=>x.replace(/\[[^\]]*\]/g,'').replace(/\S+\|/g,'')).join('; ');
 try{Object.assign(show,JSON.parse(localStorage.getItem('sotu_show')||'{}'))}catch(e){}
+let kb={},ctl=false;
+document.addEventListener('keydown',e=>{if(e.key==='Control'){ctl=!e.repeat;return}ctl=false;if(kb.down&&!e.isComposing&&e.keyCode!==229&&!e.repeat)kb.down(e)});
+document.addEventListener('keyup',e=>{if(e.key==='Control'){if(ctl&&kb.ctrl)kb.ctrl();ctl=false}});
 let pref={mode:'card',dir:'vi'},picking=false;
 function pend(){try{return JSON.parse(localStorage.getItem('sotu_pend')||'[]').filter(x=>Date.now()-x.t<30000)}catch(e){return[]}}
 function setPend(a){try{localStorage.setItem('sotu_pend',JSON.stringify(a))}catch(e){}}
@@ -84,7 +121,7 @@ function sorted(){
  else if(order==='pinyin')a.sort((x,y)=>(x[0].p||'~').localeCompare(y[0].p||'~','en'));
  else if(order==='weak')a.sort((x,y)=>rank(x[0])-rank(y[0]));
  return a}
-function home(msg=''){q=null;
+function home(msg=''){q=null;kb={};
 let added=false;for(const {h,p,v} of pend())if(!words.some(w=>w.h===h)){words.push({h,p,v,on:true});added=true}
 if(added)save();
 const sel=words.filter(w=>w.on).length,info=words.findIndex(w=>w.h===openW),w=words[info];
@@ -92,7 +129,7 @@ app.innerHTML=`<div class="add"><textarea id="t" rows="1" placeholder="Thêm ch�
 <div id="st" class="m" role="status">${esc(msg)}</div>
 <div class="row"><label>Số từ mỗi bài <input type="number" id="size" min="1" step="1" inputmode="numeric" list="sizes" value="${size||''}" placeholder="Tất cả"></label><datalist id="sizes"><option value="5"><option value="10"><option value="20"><option value="30"></datalist></div>
 <div class="games">${[['card','','Lật thẻ'],['type','','Gõ chữ'],['listen','','Nghe']].map(g=>`<button class="game ${g[0]}" data-g="${g[0]}" ${sel?'':'disabled'}><span>${g[1]}</span>${g[2]}</button>`).join('')}</div>
-<div class="bar2"><button id="dirb">${pref.dir==='vi'?'Việt → Hán':'Hán → Việt'} ⇄</button>
+<div class="bar2"><button id="dirb">Lật thẻ: ${pref.dir==='vi'?'Việt → Hán':'Hán → Việt'} ⇄</button>
 <span>${sel}/${words.length} từ</span>
 <select id="sort" aria-label="Sắp xếp">${[['old','Cũ trước'],['new','Mới trước'],['pinyin','Pinyin A-Z'],['weak','Chưa thuộc trước']].map(o=>`<option value="${o[0]}" ${order===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
 <button id="pick" class="${picking?'p':''}">${picking?'Xong':'Chọn từ'}</button>
@@ -155,21 +192,22 @@ function beep(notes,type='sine'){if(mute)return;try{ac=ac||new AudioContext();ac
 function party(){const c=document.createElement('i');c.className='fx';c.textContent='好';document.body.append(c);setTimeout(()=>c.remove(),1800)}
 function card(){
 if(q.i>=q.list.length){
+ kb={};
  const miss=words.filter(w=>q.miss.has(w.h));
  party();beep([523,659,784,1047]);
  app.innerHTML=`<h2>Xong! Đúng ${q.right}/${q.list.length} lượt</h2>${miss.length?'<p>Những từ từng sai trong lượt này:</p>':''}${miss.map(w=>`<p><b lang="zh">${esc(w.h)}</b> ${esc(w.p)}: ${esc(w.v)}</p>`).join('')}
  <div class="row"><button id="home">Về danh sách</button></div>${saveOk?'':'<p class="bad">Trình duyệt không lưu được dữ liệu.</p>'}`;
  $('#home').onclick=()=>home();
  return}
-const w=q.list[q.i],zh=q.dir==='zh'&&q.mode!=='listen',type=q.mode!=='card',listen=q.mode==='listen';
+const w=q.list[q.i],zh=q.mode==='card'&&q.dir==='zh',type=q.mode!=='card',listen=q.mode==='listen',showZh=zh||q.mode==='type';
 const prompt=()=>say(w.h);
 app.innerHTML=`<div class="hud"><button id="home" aria-label="Thoát">✕</button><span>còn ${q.list.length-q.i}</span><span>${q.combo>1?'chuỗi '+q.combo:''}</span></div>
 <div class="bar"><i style="width:${q.i/q.list.length*100}%"></i></div>
-<div class="grid ${q.mode}">${listen?`<button id="play" class="play" aria-label="Nghe đề">Nghe</button>`:`<div class="${zh?'big':'vi'}" ${zh?'lang="zh"':''}>${esc(zh?w.h:w.v)}</div>`}<div id="ans" aria-live="polite"></div></div>
-${type?`<input id="in" class="wide" autocomplete="off" placeholder="${zh?'Gõ nghĩa tiếng Việt':'Gõ chữ Hán'} rồi nhấn Enter">`:''}
-<div class="row" id="act"><button class="p" id="chk">${type?'Kiểm tra':'Lật thẻ'}</button></div>`;
+<div class="grid ${q.mode}">${listen?`<button id="play" class="play" aria-label="Nghe đề">Nghe</button><small>Nhấn Ctrl để nghe lại</small>`:`<div class="${showZh?'big':'vi'}" ${showZh?'lang="zh"':''}>${esc(showZh?w.h:w.v)}</div>`}<div id="ans" aria-live="polite"></div></div>
+${type?`<input id="in" class="wide" autocomplete="off" placeholder="${listen?'Gõ chữ Hán bạn vừa nghe':'Gõ lại chữ Hán này'} rồi nhấn Enter">`:''}
+<div class="row" id="act"><button class="p" id="chk">${type?'Kiểm tra':'Lật thẻ (Space)'}</button></div>`;
 $('#home').onclick=()=>home();
-const full=`<div class="${zh?'vi':'big'}">${esc(zh?w.v:w.h)}</div><div>${esc(w.p)}</div>`;
+const full=q.mode==='type'?`<div>${esc(w.p)}</div><div class="vi">${esc(w.v)}</div>`:`<div class="${zh?'vi':'big'}">${esc(zh?w.v:w.h)}</div><div>${esc(w.p)}</div>`;
 const done=ok=>{
  const x=words.find(o=>o.h===w.h)||w;
  x.t=Date.now();if(!ok)x.f=(x.f||0)+1;
@@ -181,18 +219,26 @@ const done=ok=>{
  // chưa thuộc thì hỏi lại sau vài từ
  if(!x.ok)q.list.splice(q.i+3+Math.floor(Math.random()*3),0,x);
  save();q.i++;card()};
-const hear=()=>{const b=document.createElement('button');b.textContent='Nghe lại';b.onclick=()=>say(w.h);$('#act').append(b);say(w.h)};
+let flipped=false;
+const hear=(label='Nghe lại')=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>say(w.h);$('#act').append(b);say(w.h)};
 const check=()=>{
- if(!type){$('.grid').classList.add('flip');$('#ans').innerHTML=full;$('#act').innerHTML='<button id="y">Nhớ</button><button id="n">Chưa nhớ</button>';$('#y').onclick=()=>done(true);$('#n').onclick=()=>done(false);hear();return}
+ if(!type){$('.grid').classList.add('flip');$('#ans').innerHTML=full;$('#act').innerHTML='<button id="y">Nhớ (Z)</button><button id="n">Chưa nhớ (M)</button>';$('#y').onclick=()=>done(true);$('#n').onclick=()=>done(false);flipped=true;hear('Nghe lại (B)');return}
  const a=norm($('#in').value);if(!a)return;
  const ok=zh?w.v.split(/[;,/]/).map(norm).includes(a)||norm(w.v)===a:a.replace(/ /g,'')===w.h.replace(/\s/g,'');
  $('#in').readOnly=true;
  $('.grid').classList.add(ok?'yes':'no');ok?beep([660,880,1320]):beep([220,160],'square');
  $('#ans').innerHTML=`<p class="${ok?'ok':'bad'}">${ok?'Đúng':'Sai'}</p>`+full;
  $('#act').innerHTML='<button class="p" id="nx">Tiếp</button>'+(!ok&&zh?'<button id="ov">Ý mình đúng, tính là đúng</button>':'');
- $('#nx').onclick=()=>done(ok);if($('#ov'))$('#ov').onclick=()=>done(true);$('#nx').focus();setTimeout(hear,350);
+ $('#nx').onclick=()=>done(ok);if($('#ov'))$('#ov').onclick=()=>done(true);$('#nx').focus();if(!listen)setTimeout(hear,350);
 };
 $('#chk').onclick=check;
+kb={};
+if(q.mode==='card')kb.down=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+ if(k==='b'){e.preventDefault();say(w.h)}
+ else if(!flipped&&k===' '){e.preventDefault();check()}
+ else if(flipped&&k==='z'){e.preventDefault();done(true)}
+ else if(flipped&&k==='m'){e.preventDefault();done(false)}};
+if(listen)kb.ctrl=()=>say(w.h);
 if(listen){$('#play').onclick=prompt;prompt()}
 if(type){$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.target.readOnly){e.preventDefault();check()}};$('#in').focus()}
 }
