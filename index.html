@@ -50,6 +50,16 @@ select{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--
 #help{width:min(560px,92vw);max-height:85vh;border:2px solid var(--red);border-radius:12px;background:var(--bg);color:var(--ink);padding:18px 22px}#help::backdrop{background:#0008}
 #help form{position:sticky;top:0;float:right}#help form button{background:var(--bg)}#help h2{margin-top:0}#help h3{color:var(--red);margin-bottom:4px}#help li{margin:6px 0}
 body{padding-bottom:70px}@media(max-width:640px){aside{bottom:64px}}
+main.playing #acc{display:none}
+.hud{user-select:none;align-items:center}.hud button{padding:4px 12px}
+.grid{aspect-ratio:auto;width:min(100%,360px);height:min(42vh,320px);padding:12px}
+.big{font-size:clamp(3rem,16vh,4.5rem)}.play{width:76px;height:76px}
+#size{-moz-appearance:textfield;appearance:textfield}#size::-webkit-inner-spin-button,#size::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.tabs{display:flex;gap:8px;justify-content:center;margin:12px 0}.wprompt{text-align:center}.chips{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.chip{min-width:44px;padding:4px 10px}.chip.on{background:var(--red);color:#fff}.chip[lang=zh]{font-size:1.3rem}
+.board{position:relative;width:min(100%,320px);aspect-ratio:1;margin:8px auto;border:1px solid var(--red)}
+.board:before,.board:after{content:"";position:absolute;border:0 dashed var(--red);opacity:.2;pointer-events:none}.board:before{left:50%;top:0;bottom:0;border-left-width:1px}.board:after{top:50%;left:0;right:0;border-top-width:1px}
+#hw svg{display:block;touch-action:none;cursor:crosshair}.wact{justify-content:center}button:disabled{opacity:.4;cursor:default}
 </style></head><body><main>
 <header><span lang="zh">学中文</span><h1>Sổ từ tiếng Trung</h1><button id="mus" aria-label="Bật tắt nhạc nền">Nhạc: tắt</button><button id="snd" aria-label="Bật tắt âm hiệu"></button></header><div id="acc" class="m"></div><div id="app"></div></main>
 <button id="helpb" onclick="document.getElementById('help').showModal()">? Hướng dẫn</button>
@@ -63,6 +73,7 @@ body{padding-bottom:70px}@media(max-width:640px){aside{bottom:64px}}
 <h3>Ba cách học</h3>
 <ul><li><b>Lật thẻ:</b> tự nhớ đáp án, lật thẻ, rồi chọn “Nhớ” hoặc “Chưa nhớ”. Phím tắt: <b>Space</b> lật thẻ, <b>Z</b> nhớ, <b>M</b> chưa nhớ, <b>B</b> nghe lại.</li>
 <li><b>Gõ chữ:</b> nhìn chữ Hán rồi gõ lại đúng chữ đó. Cần bộ gõ tiếng Trung. Nhấn <b>Enter</b> để kiểm tra, <b>Enter</b> lần nữa để sang từ khác.</li>
+<li><b>Luyện viết:</b> tập viết từng nét. <b>Xem</b>: máy viết mẫu theo thứ tự nét. <b>Tô lại</b>: nét cần viết được tô vàng, bạn vẽ chồng lên, đúng thì hiện nét kế tiếp. <b>Kiểm tra</b>: tự viết cả chữ từ trí nhớ, sai nhiều lần máy sẽ gợi ý. Cần có mạng để tải dữ liệu nét.</li>
 <li><b>Nghe:</b> máy đọc tiếng Trung một lần khi vào từ, bạn gõ chữ Hán vừa nghe. Bấm nút <b>Nghe</b> hoặc nhấn <b>Ctrl</b> để nghe lại. Trả lời xong máy không đọc thêm.</li></ul>
 <p>Nút <b>Lật thẻ: Việt ⇄ Hán</b> chỉ đổi chiều của chế độ Lật thẻ.</p>
 <h3>Máy chọn từ thế nào?</h3>
@@ -79,7 +90,7 @@ body{padding-bottom:70px}@media(max-width:640px){aside{bottom:64px}}
 <ul><li><b>Nhạc</b> và <b>Âm</b> ở đầu trang để bật tắt nhạc nền và tiếng hiệu ứng.</li>
 <li>Không nghe được giọng đọc: cài thêm giọng tiếng Trung trong phần cài đặt của máy.</li>
 <li>Nếu đã cài tiện ích Chrome: bôi đen chữ Hán trên web bất kỳ, chuột phải, chọn “Thêm vào sổ từ”.</li></ul>
-<p><small>Từ điển: CVDICT © Phong Phan, CC BY-SA 4.0</small></p>
+<p><small>Từ điển: CVDICT © Phong Phan, CC BY-SA 4.0 · Nét chữ: Hanzi Writer, dữ liệu Make Me a Hanzi (Arphic PL)</small></p>
 </dialog>
 
 <script>
@@ -121,14 +132,14 @@ function sorted(){
  else if(order==='pinyin')a.sort((x,y)=>(x[0].p||'~').localeCompare(y[0].p||'~','en'));
  else if(order==='weak')a.sort((x,y)=>rank(x[0])-rank(y[0]));
  return a}
-function home(msg=''){q=null;kb={};
+function home(msg=''){q=null;kb={};$('main').classList.remove('playing');
 let added=false;for(const {h,p,v} of pend())if(!words.some(w=>w.h===h)){words.push({h,p,v,on:true});added=true}
 if(added)save();
 const sel=words.filter(w=>w.on).length,info=words.findIndex(w=>w.h===openW),w=words[info];
 app.innerHTML=`<div class="add"><textarea id="t" rows="1" placeholder="Thêm chữ Hán (mỗi dòng một từ)"></textarea><button class="p" id="add">Thêm</button></div>
 <div id="st" class="m" role="status">${esc(msg)}</div>
-<div class="row"><label>Số từ mỗi bài <input type="number" id="size" min="1" step="1" inputmode="numeric" list="sizes" value="${size||''}" placeholder="Tất cả"></label><datalist id="sizes"><option value="5"><option value="10"><option value="20"><option value="30"></datalist></div>
-<div class="games">${[['card','','Lật thẻ'],['type','','Gõ chữ'],['listen','','Nghe']].map(g=>`<button class="game ${g[0]}" data-g="${g[0]}" ${sel?'':'disabled'}><span>${g[1]}</span>${g[2]}</button>`).join('')}</div>
+<div class="row"><label>Số từ mỗi bài (để trống = tất cả) <input type="number" id="size" min="1" step="1" inputmode="numeric" list="sizes" value="${size||''}" placeholder="Tất cả"></label><datalist id="sizes"><option value="5"><option value="10"><option value="20"><option value="30"></datalist></div>
+<div class="games">${[['card','','Lật thẻ'],['type','','Gõ chữ'],['listen','','Nghe'],['write','','Luyện viết']].map(g=>`<button class="game ${g[0]}" data-g="${g[0]}" ${sel?'':'disabled'}><span>${g[1]}</span>${g[2]}</button>`).join('')}</div>
 <div class="bar2"><button id="dirb">Lật thẻ: ${pref.dir==='vi'?'Việt → Hán':'Hán → Việt'} ⇄</button>
 <span>${sel}/${words.length} từ</span>
 <select id="sort" aria-label="Sắp xếp">${[['old','Cũ trước'],['new','Mới trước'],['pinyin','Pinyin A-Z'],['weak','Chưa thuộc trước']].map(o=>`<option value="${o[0]}" ${order===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
@@ -143,12 +154,14 @@ $('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.prevent
 app.oninput=e=>{const d=e.target.dataset;if(d.p)words[d.p].p=e.target.value;else if(d.v)words[d.v].v=e.target.value;else return;save()};
 $('#sort').onchange=e=>{order=e.target.value;try{localStorage.setItem('sotu_sort',order)}catch(x){}redraw()};
 $('#size').oninput=e=>{e.stopPropagation();size=Math.max(0,Math.floor(+e.target.value)||0);try{localStorage.setItem('sotu_size',size)}catch(x){}};
+$('details').ontoggle=e=>{show.open=e.target.open};
+document.onclick=e=>{if(show.open&&!e.target.closest('details')){show.open=false;const d=app.querySelector('details');if(d)d.open=false}};
 $('#dirb').onclick=()=>{pref.dir=pref.dir==='vi'?'zh':'vi';redraw()};
 $('#pick').onclick=()=>{picking=!picking;openW=null;redraw()};
 if(picking)$('#all').onclick=()=>{const v=!words.every(w=>w.on);words.forEach(w=>w.on=v);save();redraw()};
-app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{pref.mode=b.dataset.g;start(words.filter(w=>w.on))});
+app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(b.dataset.g==='write')return startWrite(words.filter(w=>w.on));pref.mode=b.dataset.g;start(words.filter(w=>w.on))});
 app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const x=words[b.dataset.o];if(picking){x.on=!x.on;save()}else openW=openW===x.h?null:x.h;beep([520]);redraw()});
-app.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{show[c.dataset.s]=c.checked;show.open=true;try{localStorage.setItem('sotu_show',JSON.stringify({p:show.p,v:show.v}))}catch(e){}redraw()});
+app.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{show[c.dataset.s]=c.checked;try{localStorage.setItem('sotu_show',JSON.stringify({p:show.p,v:show.v}))}catch(e){}redraw()});
 if(w&&!picking){$('#hear').onclick=()=>say(w.h);$('#del').onclick=()=>{words.splice(info,1);setPend(pend().filter(x=>x.h!==w.h));wrong=wrong.filter(h=>h!==w.h);openW=null;save();redraw()}}
 }
 
@@ -167,6 +180,65 @@ try{const m=await loadDict();let miss=0;
  save();home(miss?miss+' từ không có trong từ điển, bạn điền tay nhé.':'Đã tra xong.')}
 catch(e){home('Không mở được từ điển. Kiểm tra file dict.js (đúng tên) nằm cùng thư mục với index.html.')}
 }
+const HW_VER='2.0.1',HW_URL=ch=>`https://cdn.jsdelivr.net/npm/hanzi-writer-data@${HW_VER}/${encodeURIComponent(ch)}.json`;
+const hwData=new Map;
+function hwLoad(ch){if(!hwData.has(ch))hwData.set(ch,fetch(HW_URL(ch)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(e=>{hwData.delete(ch);throw e}));return hwData.get(ch)}
+let hwLib=null,wq=null;
+function loadHW(){return hwLib||(hwLib=new Promise((ok,no)=>{if(window.HanziWriter)return ok();const x=document.createElement('script');x.src='hanzi-writer.min.js';x.onload=ok;x.onerror=()=>{hwLib=null;x.remove();no()};document.head.append(x)}))}
+async function startWrite(list){
+ list=list.filter(w=>/\p{Script=Han}/u.test(w.h));
+ if(!list.length){$('#st').textContent='Chưa chọn từ nào có chữ Hán.';return}
+ $('#st').textContent='Đang mở trang luyện viết…';
+ try{await loadHW()}catch(e){$('#st').textContent='Không tải được hanzi-writer.min.js. Hãy để file này cùng thư mục với index.html.';return}
+ wq={list:pickWords(list).sort(()=>Math.random()-.5),i:0,ci:0,mode:'watch',ok:0,bad:0};
+ q={writing:true};kb={};$('main').classList.add('playing');wRender();
+}
+function wRender(){
+ clearTimeout(wq.timer);
+ const w=wq.list[wq.i],chars=[...w.h].filter(c=>/\p{Script=Han}/u.test(c)),test=wq.mode==='test',last=wq.i>=wq.list.length-1;
+ wq.chars=chars;wq.ci=Math.min(wq.ci,chars.length-1);
+ app.innerHTML=`<div class="hud"><button id="whome" aria-label="Thoát">✕</button><span>Từ ${wq.i+1}/${wq.list.length}</span><span></span></div>
+<div class="wprompt"><div class="vi">${esc(w.v.split(';')[0])}</div><div>${esc(w.p)}</div>${chars.length>1?`<div class="chips">${chars.map((c,k)=>`<button data-ci="${k}" class="chip ${k===wq.ci?'on':''}" ${test?'':'lang="zh"'}>${test?'Chữ '+(k+1):esc(c)}</button>`).join('')}</div>`:''}</div>
+<div class="tabs">${[['watch','Xem'],['trace','Tô lại'],['test','Kiểm tra']].map(t=>`<button data-m="${t[0]}" class="${wq.mode===t[0]?'p':''}">${t[1]}</button>`).join('')}</div>
+<div class="board"><div id="hw"></div></div>
+<div class="row wact"><button id="wredo">Làm lại</button><span id="wst" class="m"></span></div>
+<div id="wmsg" role="status"></div>
+<div class="row wact"><button id="wprev" ${wq.i?'':'disabled'}>← Từ trước</button><button id="wnext">${last?'Xong':'Từ tiếp →'}</button></div>`;
+ $('#whome').onclick=()=>{clearTimeout(wq.timer);wq=null;home()};
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{wq.mode=b.dataset.m;wRender()});
+ app.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{wq.ci=+b.dataset.ci;wRender()});
+ $('#wredo').onclick=wMount;
+ $('#wprev').onclick=()=>{if(wq.i){wq.i--;wq.ci=0;wRender()}};
+ $('#wnext').onclick=()=>{if(!last){wq.i++;wq.ci=0;wRender()}else{const n=wq.list.length;clearTimeout(wq.timer);wq=null;home('Đã luyện viết '+n+' từ.')}};
+ wMount();
+}
+function wStat(){const e=$('#wst');if(e)e.textContent=wq.mode==='watch'?'':`✓ ${wq.ok} nét đúng · ✕ ${wq.bad} lỗi`}
+async function wMount(){
+ const cur=wq.chars[wq.ci],mode=wq.mode,test=mode==='test',t=wq.t=(wq.t||0)+1;
+ const size=Math.round(Math.min(320,$('.board').clientWidth||320)),msg=$('#wmsg');
+ wq.ok=0;wq.bad=0;wStat();msg.textContent='';$('#hw').innerHTML='';
+ let data;try{data=await hwLoad(cur)}catch(e){msg.textContent='Chưa tải được nét của chữ '+cur+' (cần có mạng, hoặc chữ này chưa có dữ liệu).';return}
+ if(t!==wq.t)return;
+ const cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim()||undefined;
+ const hw=HanziWriter.create('hw',cur,{width:size,height:size,padding:16,showCharacter:false,showOutline:!test,
+  strokeColor:col('--ink'),drawingColor:col('--ink'),outlineColor:col('--line'),highlightColor:col('--red'),
+  strokeAnimationSpeed:1.3,delayBetweenStrokes:250,showHintAfterMisses:test?3:false,leniency:1.15,
+  charDataLoader:(c,ok,err)=>hwLoad(c).then(ok,err)});
+ // Tô lại: tô vàng nét kế tiếp ngay trên khung, dùng đúng toạ độ của thư viện
+ const guide=n=>{const svg=$('#hw svg'),ref=svg&&svg.querySelector('g[transform]');if(!ref)return;
+  let g=svg.querySelector('#guide');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='guide';g.setAttribute('transform',ref.getAttribute('transform'));g.style.pointerEvents='none';svg.append(g)}
+  g.textContent='';if(n>=data.strokes.length)return;
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',data.strokes[n]);p.setAttribute('fill','#e2a32b');p.setAttribute('opacity','.6');g.append(p)};
+ if(mode==='watch'){hw.animateCharacter({onComplete:()=>{if(t===wq.t)msg.textContent='Bấm "Làm lại" để xem lần nữa.'}});return}
+ await hw.quiz({
+  onCorrectStroke:d=>{wq.ok++;wStat();beep([660]);if(mode==='trace')guide(d.strokeNum+1)},
+  onMistake:()=>{wq.bad++;wStat();beep([200],'square')},
+  onComplete:()=>{
+   beep([660,880,1320]);msg.innerHTML=`<p class="ok">Hoàn thành chữ <span lang="zh">${esc(cur)}</span>!${test?' '+wq.bad+' lỗi.':''}</p>`;
+   if(wq.ci<wq.chars.length-1)wq.timer=setTimeout(()=>{wq.ci++;wRender()},1100);
+   else{party();$('#wnext').classList.add('p')}}});
+ if(mode==='trace')guide(0);
+}
 let size=10;try{const v=localStorage.getItem('sotu_size');if(v!==null)size=+v}catch(e){}
 // 40% suất cho từ hay sai nhất, còn lại cho từ lâu chưa gặp nhất (t nhỏ nhất) nên từ nào cũng tới lượt
 function pickWords(list){
@@ -178,9 +250,9 @@ function pickWords(list){
  return [...hard,...rest]}
 function start(list){
 list=list.filter(w=>w.v);const todo=list.filter(w=>!w.ok);if(todo.length)list=todo;
-list=pickWords(list);
+const total=list.length;list=pickWords(list);
 if(!list.length){$('#st').textContent='Các từ đang chọn chưa có nghĩa.';$('#st').scrollIntoView();return}
-q={list:list.sort(()=>Math.random()-.5),i:0,right:0,miss:new Set,mode:pref.mode,dir:pref.dir,combo:0};
+q={list:list.sort(()=>Math.random()-.5),i:0,right:0,miss:new Set,mode:pref.mode,dir:pref.dir,combo:0,total,picked:list.length};
 app.oninput=null;card();
 }
 const norm=s=>s.normalize('NFC').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[\s.!?。！？]+/g,' ').trim();
@@ -191,6 +263,7 @@ let ac,mute=false;try{mute=localStorage.getItem('sotu_mute')==='1'}catch(e){}
 function beep(notes,type='sine'){if(mute)return;try{ac=ac||new AudioContext();ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 function party(){const c=document.createElement('i');c.className='fx';c.textContent='好';document.body.append(c);setTimeout(()=>c.remove(),1800)}
 function card(){
+$('main').classList.add('playing');
 if(q.i>=q.list.length){
  kb={};
  const miss=words.filter(w=>q.miss.has(w.h));
@@ -201,7 +274,7 @@ if(q.i>=q.list.length){
  return}
 const w=q.list[q.i],zh=q.mode==='card'&&q.dir==='zh',type=q.mode!=='card',listen=q.mode==='listen',showZh=zh||q.mode==='type';
 const prompt=()=>say(w.h);
-app.innerHTML=`<div class="hud"><button id="home" aria-label="Thoát">✕</button><span>còn ${q.list.length-q.i}</span><span>${q.combo>1?'chuỗi '+q.combo:''}</span></div>
+app.innerHTML=`<div class="hud"><button id="home" aria-label="Thoát">✕</button><span>còn ${q.list.length-q.i} lượt · bài này ${q.picked}/${q.total} từ</span><span>${q.combo>1?'chuỗi '+q.combo:''}</span></div>
 <div class="bar"><i style="width:${q.i/q.list.length*100}%"></i></div>
 <div class="grid ${q.mode}">${listen?`<button id="play" class="play" aria-label="Nghe đề">Nghe</button><small>Nhấn Ctrl để nghe lại</small>`:`<div class="${showZh?'big':'vi'}" ${showZh?'lang="zh"':''}>${esc(showZh?w.h:w.v)}</div>`}<div id="ans" aria-live="polite"></div></div>
 ${type?`<input id="in" class="wide" autocomplete="off" placeholder="${listen?'Gõ chữ Hán bạn vừa nghe':'Gõ lại chữ Hán này'} rồi nhấn Enter">`:''}
