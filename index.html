@@ -73,9 +73,10 @@ main.playing #acc{display:none}
 @media(max-width:640px){.wlay,.flay{flex-wrap:wrap}.board{order:-1;width:min(100%,320px,calc(100vh - 260px))}.wl,.wr{flex:1 1 40%;align-items:center}.fside{max-height:none;flex-basis:100%}}
 #ver{position:fixed;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:.7rem;color:var(--mut);pointer-events:none;z-index:1}
 .fcol .board{width:min(320px,calc(100vh - 250px))}.fcol .wact{margin:10px 0 0}
+.tile[hidden]{display:none}#search{width:100%}header #homeb{margin-left:auto}header h1{flex:0 1 auto}
 </style></head><body><main>
-<header><span lang="zh">学中文</span><h1>Sổ từ tiếng Trung</h1><button id="mus" aria-label="Bật tắt nhạc nền">Nhạc: tắt</button><button id="snd" aria-label="Bật tắt âm hiệu"></button></header><div id="acc" class="m"></div><div id="app"></div></main>
-<div id="ver">Cập nhật: 26/12/2026 21:31</div>
+<header><span lang="zh">学中文</span><h1>Sổ từ tiếng Trung</h1><button id="homeb">Trang chủ</button><button id="mus" aria-label="Bật tắt nhạc nền">Nhạc: tắt</button><button id="snd" aria-label="Bật tắt âm hiệu"></button></header><div id="acc" class="m"></div><div id="app"></div></main>
+<div id="ver">Cập nhật: 26/12/2026 22:29</div>
 <button id="helpb" onclick="document.getElementById('help').showModal()">? Hướng dẫn</button>
 <dialog id="help" aria-labelledby="ht">
 <form method="dialog"><button aria-label="Đóng">Đóng</button></form>
@@ -97,7 +98,9 @@ main.playing #acc{display:none}
 <li><b>Số từ mỗi bài:</b> để trống là học tất cả. Nếu nhập số nhỏ hơn, máy ưu tiên một phần cho từ hay sai, phần còn lại xoay vòng để từ nào cũng tới lượt.</li>
 <li>Khi mọi từ đã thuộc, bấm học là ôn lại.</li></ul>
 <h3>Quản lý từ</h3>
-<ul><li>Bấm vào một chữ để xem, sửa, nghe hoặc xoá.</li>
+<ul><li>Bấm vào một chữ để xem, sửa, nghe hoặc xoá. Nút <b>Luyện chữ</b> trong khung đó mở thẳng phần luyện viết riêng cho chữ này.</li>
+<li><b>Ô tìm chữ Hán</b> lọc danh sách theo chữ bạn gõ. Khi đang ở chế độ Chọn từ, nút “Chọn / bỏ tất cả” chỉ áp dụng cho các từ đang hiện.</li>
+<li><b>Trang chủ</b> (trên cùng) đưa bạn về danh sách từ từ bất kỳ màn hình nào.</li>
 <li><b>Chọn từ:</b> chỉ những ô được tô màu mới đưa vào bài học. Chọn xong bấm “Xong”.</li>
 <li><b>Sắp xếp</b> đổi thứ tự danh sách. <b>Hiển thị</b> bật tắt pinyin và tiếng Việt trên ô chữ.</li>
 <li>Từ không có trong từ điển thì tự điền pinyin và nghĩa. Nhiều nghĩa cách nhau bằng dấu ;</li></ul>
@@ -140,7 +143,7 @@ async function fromLink(){
  let p='',v='';try{const e=(await loadDict()).get(h);if(e){p=mark(e[2]);v=clean(e[3])}}catch(e){}
  setPend([...pend().filter(x=>x.h!==h),{h,p,v,t:Date.now()}]);
  openW=h;if(!q)home('Đã thêm '+h+' vào sổ.')}
-let order='old';try{order=localStorage.getItem('sotu_sort')||'old'}catch(e){}
+let filter='',order='old';try{order=localStorage.getItem('sotu_sort')||'old'}catch(e){}
 function sorted(){
  const a=words.map((w,i)=>[w,i]),rank=w=>w.s!=null?0:w.ok?2:1;
  if(order==='new')a.reverse();
@@ -161,8 +164,9 @@ app.innerHTML=`<div class="add"><textarea id="t" rows="1" placeholder="Thêm ch�
 <button id="pick" class="${picking?'p':''}">${picking?'Xong':'Chọn từ'}</button>
 <details ${show.open?'open':''}><summary>Hiển thị</summary><div class="menu"><label><input type="checkbox" data-s="p" ${show.p?'checked':''}> Pinyin</label><label><input type="checkbox" data-s="v" ${show.v?'checked':''}> Tiếng Việt</label></div></details></div>
 ${picking?'<div class="row"><button id="all">Chọn / bỏ tất cả</button></div>':''}
-<div class="split"><div class="tiles">${sorted().map(([w,i])=>`<button class="tile ${openW===w.h?'open':''} ${picking&&w.on?'on':''} ${w.ok?'done':''}" data-o="${i}">${show.p?`<small>${esc(w.p)}</small>`:''}<b lang="zh">${esc(w.h)}</b>${show.v?`<small>${esc(w.v.split(';')[0])}</small>`:''}${w.s!=null?`<em>${'●'.repeat(w.s)}${'○'.repeat(3-w.s)}</em>`:''}</button>`).join('')||'<p class="m">Thêm từ đầu tiên để bắt đầu học.</p>'}</div>
-<aside>${w&&!picking?`<div class="info"><b lang="zh">${esc(w.h)}</b><input data-p="${info}" value="${esc(w.p)}" placeholder="pinyin"><input data-v="${info}" value="${esc(w.v)}" placeholder="nghĩa"><div class="row"><button id="hear">Nghe</button><button id="del">Xoá</button></div></div>`:''}</aside></div>`;
+<div class="row"><input type="search" id="search" value="${esc(filter)}" placeholder="Tìm chữ Hán trong danh sách" aria-label="Tìm chữ Hán"></div>
+<div class="split"><div class="tiles">${sorted().map(([w,i])=>`<button ${filter&&!w.h.includes(filter)?'hidden':''} class="tile ${openW===w.h?'open':''} ${picking&&w.on?'on':''} ${w.ok?'done':''}" data-o="${i}">${show.p?`<small>${esc(w.p)}</small>`:''}<b lang="zh">${esc(w.h)}</b>${show.v?`<small>${esc(w.v.split(';')[0])}</small>`:''}${w.s!=null?`<em>${'●'.repeat(w.s)}${'○'.repeat(3-w.s)}</em>`:''}</button>`).join('')||'<p class="m">Thêm từ đầu tiên để bắt đầu học.</p>'}</div>
+<aside>${w&&!picking?`<div class="info"><b lang="zh">${esc(w.h)}</b><input data-p="${info}" value="${esc(w.p)}" placeholder="pinyin"><input data-v="${info}" value="${esc(w.v)}" placeholder="nghĩa"><div class="row"><button class="p" id="wpractice">Luyện chữ</button><button id="hear">Nghe</button><button id="del">Xoá</button></div></div>`:''}</aside></div>`;
 const redraw=()=>{const t=$('#t').value;home();$('#t').value=t};
 $('#add').onclick=add;
 $('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();add()}};
@@ -174,11 +178,14 @@ document.onclick=e=>{if(show.open&&!e.target.closest('details')){show.open=false
 $('#freeb').onclick=startFree;
 $('#dirb').onclick=()=>{pref.dir=pref.dir==='vi'?'zh':'vi';redraw()};
 $('#pick').onclick=()=>{picking=!picking;openW=null;redraw()};
-if(picking)$('#all').onclick=()=>{const v=!words.every(w=>w.on);words.forEach(w=>w.on=v);save();redraw()};
+if(picking)$('#all').onclick=()=>{const vis=words.filter(w=>!filter||w.h.includes(filter)),v=!vis.every(w=>w.on);vis.forEach(w=>w.on=v);save();redraw()};
+const sb=$('#search'),applyF=()=>app.querySelectorAll('[data-o]').forEach(b=>{b.hidden=!!filter&&!words[b.dataset.o].h.includes(filter)});
+sb.oninput=e=>{if(e.isComposing)return;filter=sb.value.trim();applyF()};
+sb.addEventListener('compositionend',()=>{filter=sb.value.trim();applyF()});
 app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(b.dataset.g==='write')return startWrite(words.filter(w=>w.on));pref.mode=b.dataset.g;start(words.filter(w=>w.on))});
 app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const x=words[b.dataset.o];if(picking){x.on=!x.on;save()}else openW=openW===x.h?null:x.h;beep([520]);redraw()});
 app.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{show[c.dataset.s]=c.checked;try{localStorage.setItem('sotu_show',JSON.stringify({p:show.p,v:show.v}))}catch(e){}redraw()});
-if(w&&!picking){$('#hear').onclick=()=>say(w.h);$('#del').onclick=()=>{words.splice(info,1);setPend(pend().filter(x=>x.h!==w.h));wrong=wrong.filter(h=>h!==w.h);openW=null;save();redraw()}}
+if(w&&!picking){$('#hear').onclick=()=>say(w.h);$('#wpractice').onclick=()=>startWrite([w]);$('#del').onclick=()=>{words.splice(info,1);setPend(pend().filter(x=>x.h!==w.h));wrong=wrong.filter(h=>h!==w.h);openW=null;save();redraw()}}
 }
 
 async function add(){
@@ -393,6 +400,7 @@ home();
 const song=new Audio('music.mp3');song.loop=true;song.volume=.2;
 let playing=false,loop=null,step=0;const tune=[523,587,659,784,880,784,659,587,523,0,659,784,880,1047,880,0];
 function synth(){if(loop||!playing)return;ac=ac||new AudioContext();ac.resume();loop=setInterval(()=>{const f=tune[step++%tune.length];if(!f||speechSynthesis.speaking)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.9)},420)}
+$('#homeb').onclick=()=>{if(wq)clearTimeout(wq.timer);wq=null;fq=null;home()};
 $('#mus').onclick=()=>{playing=!playing;$('#mus').textContent=playing?'Nhạc: bật':'Nhạc: tắt';
  if(playing)song.play().catch(synth);else{song.pause();clearInterval(loop);loop=null}};
 fromLink();window.onhashchange=fromLink;
