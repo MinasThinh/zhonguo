@@ -64,15 +64,18 @@ main.playing #acc{display:none}
 .wprompt{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;align-items:baseline;margin:8px 0;text-align:center}.wprompt .vi{font-size:1.15rem}.wprompt .chips{margin:0}
 .wlay,.flay{display:flex;justify-content:center;align-items:center;gap:20px}.wl,.wr{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.wl{align-items:flex-end}.wr{align-items:flex-start}
 .board{flex:none;width:min(320px,calc(100vh - 200px));min-width:180px;aspect-ratio:1;margin:0}
-.fcol{flex:none}.fside{flex:1;min-width:0;align-self:flex-start;max-height:calc(100vh - 150px);overflow:auto;display:flex;flex-direction:column;gap:10px}.fhint{text-align:center;margin:6px 0}
+.fcol{flex:none}.fside{flex:1;min-width:0;align-self:flex-start;max-height:calc(100vh - 150px);overflow:auto;display:flex;flex-direction:column;gap:10px}
 #fsvg{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}#fsvg path{stroke:var(--ink);fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-#ftimer{position:absolute;left:0;bottom:-4px;height:3px;width:0;background:var(--gold)}@keyframes fbar{from{width:0}to{width:100%}}
+
 .fsent{display:flex;flex-wrap:wrap;gap:6px}.fs{font-size:1.8rem;letter-spacing:2px}.gloss{font-weight:600}.fw{display:grid;gap:4px;font-size:.9rem}
 .chip.alt.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 .games{align-items:stretch}.wcol{flex:1;display:flex;flex-direction:column;gap:4px}.wcol .game{flex:1}.mini{font-size:.72rem;padding:1px 8px;border-radius:6px;align-self:flex-end}
 @media(max-width:640px){.wlay,.flay{flex-wrap:wrap}.board{order:-1;width:min(100%,320px,calc(100vh - 260px))}.wl,.wr{flex:1 1 40%;align-items:center}.fside{max-height:none;flex-basis:100%}}
+#ver{position:fixed;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:.7rem;color:var(--mut);pointer-events:none;z-index:1}
+.fcol .board{width:min(320px,calc(100vh - 250px))}.fcol .wact{margin:10px 0 0}
 </style></head><body><main>
 <header><span lang="zh">学中文</span><h1>Sổ từ tiếng Trung</h1><button id="mus" aria-label="Bật tắt nhạc nền">Nhạc: tắt</button><button id="snd" aria-label="Bật tắt âm hiệu"></button></header><div id="acc" class="m"></div><div id="app"></div></main>
+<div id="ver">Cập nhật: 26/12/2026 21:31</div>
 <button id="helpb" onclick="document.getElementById('help').showModal()">? Hướng dẫn</button>
 <dialog id="help" aria-labelledby="ht">
 <form method="dialog"><button aria-label="Đóng">Đóng</button></form>
@@ -84,8 +87,8 @@ main.playing #acc{display:none}
 <h3>Ba cách học</h3>
 <ul><li><b>Lật thẻ:</b> tự nhớ đáp án, lật thẻ, rồi chọn “Nhớ” hoặc “Chưa nhớ”. Phím tắt: <b>Space</b> lật thẻ, <b>Z</b> nhớ, <b>M</b> chưa nhớ, <b>B</b> nghe lại.</li>
 <li><b>Gõ chữ:</b> nhìn chữ Hán rồi gõ lại đúng chữ đó. Cần bộ gõ tiếng Trung. Nhấn <b>Enter</b> để kiểm tra, <b>Enter</b> lần nữa để sang từ khác.</li>
-<li><b>Luyện viết:</b> tập viết từng nét. <b>Xem</b>: máy viết mẫu theo thứ tự nét. <b>Tô lại</b>: nét cần viết được tô vàng, bạn vẽ chồng lên, đúng thì hiện nét kế tiếp. <b>Kiểm tra</b>: tự viết cả chữ từ trí nhớ, sai nhiều lần máy sẽ gợi ý. Cần có mạng để tải dữ liệu nét.</li>
-<li><b>Viết tự do</b> (nút nhỏ phía trên Luyện viết): viết từng chữ vào khung, ngừng bút 2 giây thì máy tự nhận chữ và ghép vào câu. Chữ nhận sai thì bấm chữ khác trong danh sách gợi ý. Máy tách câu thành từ, hiện pinyin và nghĩa từng từ, rồi bạn có thể thêm các từ vào sổ.</li>
+<li><b>Luyện viết:</b> tập viết từng nét. <b>Xem</b>: máy viết mẫu theo thứ tự nét, bấm <b>Làm lại</b> để xem lần nữa. <b>Tô lại</b>: nét cần viết được tô vàng, bạn vẽ chồng lên, đúng thì hiện nét kế tiếp. <b>Kiểm tra</b>: tự viết cả chữ từ trí nhớ, sai nhiều lần máy sẽ gợi ý. Cần có mạng để tải dữ liệu nét.</li>
+<li><b>Viết tự do</b> (nút nhỏ phía trên Luyện viết): viết từng chữ vào khung, viết xong một chữ thì bấm <b>Xong</b>, máy nhận chữ và ghép vào câu. <b>Hoàn tác</b> xoá nét vừa viết. Chữ nhận sai thì bấm chữ khác trong hàng gợi ý bên dưới câu. Máy tách câu thành từ, hiện pinyin và nghĩa từng từ (chưa phải bản dịch hoàn chỉnh), rồi bạn có thể thêm các từ vào sổ.</li>
 <li><b>Nghe:</b> máy đọc tiếng Trung một lần khi vào từ, bạn gõ chữ Hán vừa nghe. Bấm nút <b>Nghe</b> hoặc nhấn <b>Ctrl</b> để nghe lại. Trả lời xong máy không đọc thêm.</li></ul>
 <p>Nút <b>Lật thẻ: Việt ⇄ Hán</b> chỉ đổi chiều của chế độ Lật thẻ.</p>
 <h3>Máy chọn từ thế nào?</h3>
@@ -159,7 +162,7 @@ app.innerHTML=`<div class="add"><textarea id="t" rows="1" placeholder="Thêm ch�
 <details ${show.open?'open':''}><summary>Hiển thị</summary><div class="menu"><label><input type="checkbox" data-s="p" ${show.p?'checked':''}> Pinyin</label><label><input type="checkbox" data-s="v" ${show.v?'checked':''}> Tiếng Việt</label></div></details></div>
 ${picking?'<div class="row"><button id="all">Chọn / bỏ tất cả</button></div>':''}
 <div class="split"><div class="tiles">${sorted().map(([w,i])=>`<button class="tile ${openW===w.h?'open':''} ${picking&&w.on?'on':''} ${w.ok?'done':''}" data-o="${i}">${show.p?`<small>${esc(w.p)}</small>`:''}<b lang="zh">${esc(w.h)}</b>${show.v?`<small>${esc(w.v.split(';')[0])}</small>`:''}${w.s!=null?`<em>${'●'.repeat(w.s)}${'○'.repeat(3-w.s)}</em>`:''}</button>`).join('')||'<p class="m">Thêm từ đầu tiên để bắt đầu học.</p>'}</div>
-<aside>${w&&!picking?`<div class="info"><b lang="zh">${esc(w.h)}</b><input data-p="${info}" value="${esc(w.p)}" placeholder="pinyin"><input data-v="${info}" value="${esc(w.v)}" placeholder="nghĩa"><div class="row"><button id="hear">Nghe</button><button id="del">Xoá</button></div></div>`:'<p class="m hint">Bấm vào một chữ để xem pinyin và nghĩa.</p>'}</aside></div>`;
+<aside>${w&&!picking?`<div class="info"><b lang="zh">${esc(w.h)}</b><input data-p="${info}" value="${esc(w.p)}" placeholder="pinyin"><input data-v="${info}" value="${esc(w.v)}" placeholder="nghĩa"><div class="row"><button id="hear">Nghe</button><button id="del">Xoá</button></div></div>`:''}</aside></div>`;
 const redraw=()=>{const t=$('#t').value;home();$('#t').value=t};
 $('#add').onclick=add;
 $('#t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();add()}};
@@ -240,7 +243,7 @@ async function wMount(){
   let g=svg.querySelector('#guide');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='guide';g.setAttribute('transform',ref.getAttribute('transform'));g.style.pointerEvents='none';svg.append(g)}
   g.textContent='';if(n>=data.strokes.length)return;
   const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',data.strokes[n]);p.setAttribute('fill','#e2a32b');p.setAttribute('opacity','.6');g.append(p)};
- if(mode==='watch'){hw.animateCharacter({onComplete:()=>{if(wq&&t===wq.t)msg.textContent='Bấm "Làm lại" để xem lần nữa.'}});return}
+ if(mode==='watch'){hw.animateCharacter({onComplete:()=>{if(wq&&t===wq.t)msg.textContent=''}});return}
  await hw.quiz({
   onCorrectStroke:d=>{if(!wq||t!==wq.t)return;wq.ok++;wStat();beep([660]);if(mode==='trace')guide(d.strokeNum+1)},
   onMistake:()=>{if(!wq||t!==wq.t)return;wq.bad++;wStat();beep([200],'square')},
@@ -256,39 +259,40 @@ function loadHL(){return hlLib||(hlLib=new Promise((ok,no)=>{const x=document.cr
 async function startFree(){
  $('#st').textContent='Đang mở chế độ viết tự do…';
  try{await loadHL()}catch(e){$('#st').textContent='Không tải được hanzi_lookup.js hoặc hanzi_lookup_bg.wasm. Hãy để cả hai cùng thư mục với index.html và mở trang qua địa chỉ web.';return}
- fq={chars:[],sel:-1,strokes:[],timer:null};q={writing:true};kb={};$('main').classList.add('playing');fRender();
+ fq={chars:[],sel:-1,strokes:[]};q={writing:true};kb={};$('main').classList.add('playing');fRender();
 }
 function fRender(){
  app.innerHTML=`<div class="wtop"><button id="fhome" aria-label="Thoát">✕</button><b>Viết tự do</b><span></span></div>
-<p class="m fhint">Viết từng chữ vào khung. Ngừng bút 2 giây, máy tự nhận chữ và ghép vào câu.</p>
-<div class="flay"><div class="fcol"><div class="board"><svg id="fsvg" viewBox="0 0 256 256" aria-label="Khung viết tay"></svg><i id="ftimer"></i></div></div>
+<div class="flay"><div class="fcol"><div class="board"><svg id="fsvg" viewBox="0 0 256 256" aria-label="Khung viết tay"></svg></div>
+<div class="row wact"><button id="fundo">Hoàn tác</button><button class="p" id="fdone">Xong</button></div></div>
 <div class="fside"><div id="fsent" class="fsent"></div><div id="falt"></div><div class="row"><button id="fdel">Xoá chữ cuối</button><button id="fclr">Xoá hết</button></div><div id="fres"></div></div></div>`;
- $('#fhome').onclick=()=>{clearTimeout(fq.timer);fq=null;home()};
+ $('#fhome').onclick=()=>{fq=null;home()};
  $('#fdel').onclick=()=>{fq.chars.pop();fq.sel=fq.chars.length-1;fUpdate()};
  $('#fclr').onclick=()=>{fq.chars=[];fq.sel=-1;fUpdate()};
+ $('#fdone').onclick=fCommit;
+ $('#fundo').onclick=()=>{if(fq.strokes.length){fq.strokes.pop();$('#fsvg').lastElementChild.remove()}};
  const svg=$('#fsvg');let path=null,pts=null;
  const pos=e=>{const r=svg.getBoundingClientRect(),w=r.width||256,h=r.height||256;return[Math.round((e.clientX-r.left)*256/w),Math.round((e.clientY-r.top)*256/h)]};
- svg.addEventListener('pointerdown',e=>{e.preventDefault();clearTimeout(fq.timer);$('#ftimer').style.animation='none';
+ svg.addEventListener('pointerdown',e=>{e.preventDefault();
   try{svg.setPointerCapture(e.pointerId)}catch(x){}
   pts=[pos(e)];path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M'+pts[0].join(' '));svg.append(path)});
  svg.addEventListener('pointermove',e=>{if(!pts)return;const p=pos(e),l=pts.at(-1);if(Math.hypot(p[0]-l[0],p[1]-l[1])<2)return;pts.push(p);path.setAttribute('d','M'+pts.map(a=>a.join(' ')).join(' L'))});
- const up=()=>{if(!pts)return;if(pts.length<2)path.remove();else fq.strokes.push(pts);pts=null;
-  if(fq.strokes.length){const t=$('#ftimer');t.style.animation='none';void t.offsetWidth;t.style.animation='fbar 2s linear';fq.timer=setTimeout(fCommit,2000)}};
+ const up=()=>{if(!pts)return;if(pts.length<2)path.remove();else fq.strokes.push(pts);pts=null};
  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
  fUpdate();
 }
 function fCommit(){
  if(!fq||!fq.strokes.length)return;
  let m=[];try{m=JSON.parse(wasm_bindgen.lookup(fq.strokes,8))}catch(e){}
- fq.strokes=[];$('#fsvg').textContent='';$('#ftimer').style.animation='none';
+ fq.strokes=[];$('#fsvg').textContent='';
  if(!m.length){$('#falt').innerHTML='<p class="bad">Chưa nhận ra chữ, hãy viết lại.</p>';return}
  fq.chars.push({c:m[0].hanzi,alts:m.map(x=>x.hanzi)});fq.sel=fq.chars.length-1;beep([660]);fUpdate();
 }
 function fUpdate(){
  const s=fq.chars;
- $('#fsent').innerHTML=s.length?s.map((x,i)=>`<button class="chip ${i===fq.sel?'on':''}" data-f="${i}" lang="zh">${esc(x.c)}</button>`).join(''):'<span class="m">Câu của bạn sẽ hiện ở đây.</span>';
+ $('#fsent').innerHTML=s.length?s.map((x,i)=>`<button class="chip ${i===fq.sel?'on':''}" data-f="${i}" lang="zh">${esc(x.c)}</button>`).join(''):'';
  const cur=s[fq.sel];
- $('#falt').innerHTML=cur?`<small>Không đúng chữ? Chọn chữ khác:</small><div class="chips">${cur.alts.map(a=>`<button class="chip alt ${a===cur.c?'on':''}" data-a="${esc(a)}" lang="zh">${esc(a)}</button>`).join('')}</div>`:'';
+ $('#falt').innerHTML=cur?`<div class="chips">${cur.alts.map(a=>`<button class="chip alt ${a===cur.c?'on':''}" data-a="${esc(a)}" lang="zh">${esc(a)}</button>`).join('')}</div>`:'';
  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fq.sel=+b.dataset.f;fUpdate()});
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{cur.c=b.dataset.a;fUpdate()});
  fAnalyze();
@@ -304,7 +308,7 @@ async function fAnalyze(){
  const py=ws.map(x=>x.e?mark(x.e[2]):x.w).join(' '),gl=ws.map(x=>x.e?(clean(x.e[3]).split('; ')[0].replace(/\s*\([^)]*\)/g,'').trim()||clean(x.e[3]).split('; ')[0]):x.w);
  box.innerHTML=`<div class="fs" lang="zh">${esc(sent)}</div><div class="m">${esc(py)}</div><div class="gloss">${esc(gl.join(' · '))}</div>
 <div class="fw">${ws.map(x=>`<div><b lang="zh">${esc(x.w)}</b> <span class="m">${esc(x.e?mark(x.e[2]):'')}</span> ${esc(x.e?clean(x.e[3]).split('; ').slice(0,2).join('; '):'(không có trong từ điển)')}</div>`).join('')}</div>
-<div class="row"><button id="fsay">Đọc cả câu</button><button id="fadd">Thêm các từ vào sổ</button></div><small class="m">Đây là nghĩa từng từ, chưa phải bản dịch hoàn chỉnh.</small>`;
+<div class="row"><button id="fsay">Đọc cả câu</button><button id="fadd">Thêm các từ vào sổ</button></div>`;
  $('#fsay').onclick=()=>say(sent);
  $('#fadd').onclick=()=>{let n=0;for(const x of fq.words){if(x.e&&!words.some(w=>w.h===x.w)){words.push({h:x.w,p:mark(x.e[2]),v:clean(x.e[3]),on:true});n++}}save();$('#fadd').textContent=n?`Đã thêm ${n} từ`:'Các từ đã có trong sổ'};
 }
@@ -345,8 +349,8 @@ const w=q.list[q.i],zh=q.mode==='card'&&q.dir==='zh',type=q.mode!=='card',listen
 const prompt=()=>say(w.h);
 app.innerHTML=`<div class="hud"><button id="home" aria-label="Thoát">✕</button><span>còn ${q.list.length-q.i} lượt · bài này ${q.picked}/${q.total} từ</span><span>${q.combo>1?'chuỗi '+q.combo:''}</span></div>
 <div class="bar"><i style="width:${q.i/q.list.length*100}%"></i></div>
-<div class="grid ${q.mode}">${listen?`<button id="play" class="play" aria-label="Nghe đề">Nghe</button><small>Nhấn Ctrl để nghe lại</small>`:`<div class="${showZh?'big':'vi'}" ${showZh?'lang="zh"':''}>${esc(showZh?w.h:w.v)}</div>`}<div id="ans" aria-live="polite"></div></div>
-${type?`<input id="in" class="wide" autocomplete="off" placeholder="${listen?'Gõ chữ Hán bạn vừa nghe':'Gõ lại chữ Hán này'} rồi nhấn Enter">`:''}
+<div class="grid ${q.mode}">${listen?`<button id="play" class="play" aria-label="Nghe đề">Nghe</button>`:`<div class="${showZh?'big':'vi'}" ${showZh?'lang="zh"':''}>${esc(showZh?w.h:w.v)}</div>`}<div id="ans" aria-live="polite"></div></div>
+${type?`<input id="in" class="wide" autocomplete="off" placeholder="${listen?'Gõ chữ Hán vừa nghe':'Gõ lại chữ Hán này'}">`:''}
 <div class="row" id="act"><button class="p" id="chk">${type?'Kiểm tra':'Lật thẻ (Space)'}</button></div>`;
 $('#home').onclick=()=>home();
 const full=q.mode==='type'?`<div>${esc(w.p)}</div><div class="vi">${esc(w.v)}</div>`:`<div class="${zh?'vi':'big'}">${esc(zh?w.v:w.h)}</div><div>${esc(w.p)}</div>`;
