@@ -60,6 +60,17 @@ main.playing #acc{display:none}
 .board{position:relative;width:min(100%,320px);aspect-ratio:1;margin:8px auto;border:1px solid var(--red)}
 .board:before,.board:after{content:"";position:absolute;border:0 dashed var(--red);opacity:.2;pointer-events:none}.board:before{left:50%;top:0;bottom:0;border-left-width:1px}.board:after{top:50%;left:0;right:0;border-top-width:1px}
 #hw svg{display:block;touch-action:none;cursor:crosshair}.wact{justify-content:center}button:disabled{opacity:.4;cursor:default}
+.wtop{display:flex;align-items:center;justify-content:space-between;gap:8px}.wtop .tabs{margin:0}
+.wprompt{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;align-items:baseline;margin:8px 0;text-align:center}.wprompt .vi{font-size:1.15rem}.wprompt .chips{margin:0}
+.wlay,.flay{display:flex;justify-content:center;align-items:center;gap:20px}.wl,.wr{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.wl{align-items:flex-end}.wr{align-items:flex-start}
+.board{flex:none;width:min(320px,calc(100vh - 200px));min-width:180px;aspect-ratio:1;margin:0}
+.fcol{flex:none}.fside{flex:1;min-width:0;align-self:flex-start;max-height:calc(100vh - 150px);overflow:auto;display:flex;flex-direction:column;gap:10px}.fhint{text-align:center;margin:6px 0}
+#fsvg{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}#fsvg path{stroke:var(--ink);fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#ftimer{position:absolute;left:0;bottom:-4px;height:3px;width:0;background:var(--gold)}@keyframes fbar{from{width:0}to{width:100%}}
+.fsent{display:flex;flex-wrap:wrap;gap:6px}.fs{font-size:1.8rem;letter-spacing:2px}.gloss{font-weight:600}.fw{display:grid;gap:4px;font-size:.9rem}
+.chip.alt.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.games{align-items:stretch}.wcol{flex:1;display:flex;flex-direction:column;gap:4px}.wcol .game{flex:1}.mini{font-size:.72rem;padding:1px 8px;border-radius:6px;align-self:flex-end}
+@media(max-width:640px){.wlay,.flay{flex-wrap:wrap}.board{order:-1;width:min(100%,320px,calc(100vh - 260px))}.wl,.wr{flex:1 1 40%;align-items:center}.fside{max-height:none;flex-basis:100%}}
 </style></head><body><main>
 <header><span lang="zh">学中文</span><h1>Sổ từ tiếng Trung</h1><button id="mus" aria-label="Bật tắt nhạc nền">Nhạc: tắt</button><button id="snd" aria-label="Bật tắt âm hiệu"></button></header><div id="acc" class="m"></div><div id="app"></div></main>
 <button id="helpb" onclick="document.getElementById('help').showModal()">? Hướng dẫn</button>
@@ -74,6 +85,7 @@ main.playing #acc{display:none}
 <ul><li><b>Lật thẻ:</b> tự nhớ đáp án, lật thẻ, rồi chọn “Nhớ” hoặc “Chưa nhớ”. Phím tắt: <b>Space</b> lật thẻ, <b>Z</b> nhớ, <b>M</b> chưa nhớ, <b>B</b> nghe lại.</li>
 <li><b>Gõ chữ:</b> nhìn chữ Hán rồi gõ lại đúng chữ đó. Cần bộ gõ tiếng Trung. Nhấn <b>Enter</b> để kiểm tra, <b>Enter</b> lần nữa để sang từ khác.</li>
 <li><b>Luyện viết:</b> tập viết từng nét. <b>Xem</b>: máy viết mẫu theo thứ tự nét. <b>Tô lại</b>: nét cần viết được tô vàng, bạn vẽ chồng lên, đúng thì hiện nét kế tiếp. <b>Kiểm tra</b>: tự viết cả chữ từ trí nhớ, sai nhiều lần máy sẽ gợi ý. Cần có mạng để tải dữ liệu nét.</li>
+<li><b>Viết tự do</b> (nút nhỏ phía trên Luyện viết): viết từng chữ vào khung, ngừng bút 2 giây thì máy tự nhận chữ và ghép vào câu. Chữ nhận sai thì bấm chữ khác trong danh sách gợi ý. Máy tách câu thành từ, hiện pinyin và nghĩa từng từ, rồi bạn có thể thêm các từ vào sổ.</li>
 <li><b>Nghe:</b> máy đọc tiếng Trung một lần khi vào từ, bạn gõ chữ Hán vừa nghe. Bấm nút <b>Nghe</b> hoặc nhấn <b>Ctrl</b> để nghe lại. Trả lời xong máy không đọc thêm.</li></ul>
 <p>Nút <b>Lật thẻ: Việt ⇄ Hán</b> chỉ đổi chiều của chế độ Lật thẻ.</p>
 <h3>Máy chọn từ thế nào?</h3>
@@ -90,7 +102,7 @@ main.playing #acc{display:none}
 <ul><li><b>Nhạc</b> và <b>Âm</b> ở đầu trang để bật tắt nhạc nền và tiếng hiệu ứng.</li>
 <li>Không nghe được giọng đọc: cài thêm giọng tiếng Trung trong phần cài đặt của máy.</li>
 <li>Nếu đã cài tiện ích Chrome: bôi đen chữ Hán trên web bất kỳ, chuột phải, chọn “Thêm vào sổ từ”.</li></ul>
-<p><small>Từ điển: CVDICT © Phong Phan, CC BY-SA 4.0 · Nét chữ: Hanzi Writer, dữ liệu Make Me a Hanzi (Arphic PL)</small></p>
+<p><small>Từ điển: CVDICT © Phong Phan, CC BY-SA 4.0 · Nét chữ: Hanzi Writer · nhận dạng chữ viết tay: hanzi_lookup (LGPL-3.0) · dữ liệu Make Me a Hanzi (Arphic PL)</small></p>
 </dialog>
 
 <script>
@@ -139,7 +151,7 @@ const sel=words.filter(w=>w.on).length,info=words.findIndex(w=>w.h===openW),w=wo
 app.innerHTML=`<div class="add"><textarea id="t" rows="1" placeholder="Thêm chữ Hán (mỗi dòng một từ)"></textarea><button class="p" id="add">Thêm</button></div>
 <div id="st" class="m" role="status">${esc(msg)}</div>
 <div class="row"><label>Số từ mỗi bài (để trống = tất cả) <input type="number" id="size" min="1" step="1" inputmode="numeric" list="sizes" value="${size||''}" placeholder="Tất cả"></label><datalist id="sizes"><option value="5"><option value="10"><option value="20"><option value="30"></datalist></div>
-<div class="games">${[['card','','Lật thẻ'],['type','','Gõ chữ'],['listen','','Nghe'],['write','','Luyện viết']].map(g=>`<button class="game ${g[0]}" data-g="${g[0]}" ${sel?'':'disabled'}><span>${g[1]}</span>${g[2]}</button>`).join('')}</div>
+<div class="games">${[['card','','Lật thẻ'],['type','','Gõ chữ'],['listen','','Nghe'],['write','','Luyện viết']].map(g=>{const b=`<button class="game ${g[0]}" data-g="${g[0]}" ${sel?'':'disabled'}><span>${g[1]}</span>${g[2]}</button>`;return g[0]==='write'?`<div class="wcol"><button class="mini" id="freeb">Viết tự do</button>${b}</div>`:b}).join('')}</div>
 <div class="bar2"><button id="dirb">Lật thẻ: ${pref.dir==='vi'?'Việt → Hán':'Hán → Việt'} ⇄</button>
 <span>${sel}/${words.length} từ</span>
 <select id="sort" aria-label="Sắp xếp">${[['old','Cũ trước'],['new','Mới trước'],['pinyin','Pinyin A-Z'],['weak','Chưa thuộc trước']].map(o=>`<option value="${o[0]}" ${order===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
@@ -156,6 +168,7 @@ $('#sort').onchange=e=>{order=e.target.value;try{localStorage.setItem('sotu_sort
 $('#size').oninput=e=>{e.stopPropagation();size=Math.max(0,Math.floor(+e.target.value)||0);try{localStorage.setItem('sotu_size',size)}catch(x){}};
 $('details').ontoggle=e=>{show.open=e.target.open};
 document.onclick=e=>{if(show.open&&!e.target.closest('details')){show.open=false;const d=app.querySelector('details');if(d)d.open=false}};
+$('#freeb').onclick=startFree;
 $('#dirb').onclick=()=>{pref.dir=pref.dir==='vi'?'zh':'vi';redraw()};
 $('#pick').onclick=()=>{picking=!picking;openW=null;redraw()};
 if(picking)$('#all').onclick=()=>{const v=!words.every(w=>w.on);words.forEach(w=>w.on=v);save();redraw()};
@@ -197,13 +210,11 @@ function wRender(){
  clearTimeout(wq.timer);
  const w=wq.list[wq.i],chars=[...w.h].filter(c=>/\p{Script=Han}/u.test(c)),test=wq.mode==='test',last=wq.i>=wq.list.length-1;
  wq.chars=chars;wq.ci=Math.min(wq.ci,chars.length-1);
- app.innerHTML=`<div class="hud"><button id="whome" aria-label="Thoát">✕</button><span>Từ ${wq.i+1}/${wq.list.length}</span><span></span></div>
-<div class="wprompt"><div class="vi">${esc(w.v.split(';')[0])}</div><div>${esc(w.p)}</div>${chars.length>1?`<div class="chips">${chars.map((c,k)=>`<button data-ci="${k}" class="chip ${k===wq.ci?'on':''}" ${test?'':'lang="zh"'}>${test?'Chữ '+(k+1):esc(c)}</button>`).join('')}</div>`:''}</div>
-<div class="tabs">${[['watch','Xem'],['trace','Tô lại'],['test','Kiểm tra']].map(t=>`<button data-m="${t[0]}" class="${wq.mode===t[0]?'p':''}">${t[1]}</button>`).join('')}</div>
-<div class="board"><div id="hw"></div></div>
-<div class="row wact"><button id="wredo">Làm lại</button><span id="wst" class="m"></span></div>
-<div id="wmsg" role="status"></div>
-<div class="row wact"><button id="wprev" ${wq.i?'':'disabled'}>← Từ trước</button><button id="wnext">${last?'Xong':'Từ tiếp →'}</button></div>`;
+ const meaning=w.v.split(';')[0].replace(/\s*\([^)]*\)/g,'').trim()||w.v;
+ app.innerHTML=`<div class="wtop"><button id="whome" aria-label="Thoát">✕</button><div class="tabs">${[['watch','Xem'],['trace','Tô lại'],['test','Kiểm tra']].map(t=>`<button data-m="${t[0]}" class="${wq.mode===t[0]?'p':''}">${t[1]}</button>`).join('')}</div><span class="m">Từ ${wq.i+1}/${wq.list.length}</span></div>
+<div class="wprompt"><span class="vi">${esc(meaning)}</span><span class="m">${esc(w.p)}</span>${chars.length>1?`<span class="chips">${chars.map((c,k)=>`<button data-ci="${k}" class="chip ${k===wq.ci?'on':''}" ${test?'':'lang="zh"'}>${test?'Chữ '+(k+1):esc(c)}</button>`).join('')}</span>`:''}</div>
+<div class="wlay"><div class="wl"><button id="wprev" ${wq.i?'':'disabled'}>← Từ trước</button></div><div class="board"><div id="hw"></div></div>
+<div class="wr"><button id="wredo">Làm lại</button><span id="wst" class="m"></span><div id="wmsg" role="status"></div><button id="wnext">${last?'Xong':'Từ tiếp →'}</button></div></div>`;
  $('#whome').onclick=()=>{clearTimeout(wq.timer);wq=null;home()};
  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{wq.mode=b.dataset.m;wRender()});
  app.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{wq.ci=+b.dataset.ci;wRender()});
@@ -229,15 +240,73 @@ async function wMount(){
   let g=svg.querySelector('#guide');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='guide';g.setAttribute('transform',ref.getAttribute('transform'));g.style.pointerEvents='none';svg.append(g)}
   g.textContent='';if(n>=data.strokes.length)return;
   const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',data.strokes[n]);p.setAttribute('fill','#e2a32b');p.setAttribute('opacity','.6');g.append(p)};
- if(mode==='watch'){hw.animateCharacter({onComplete:()=>{if(t===wq.t)msg.textContent='Bấm "Làm lại" để xem lần nữa.'}});return}
+ if(mode==='watch'){hw.animateCharacter({onComplete:()=>{if(wq&&t===wq.t)msg.textContent='Bấm "Làm lại" để xem lần nữa.'}});return}
  await hw.quiz({
-  onCorrectStroke:d=>{wq.ok++;wStat();beep([660]);if(mode==='trace')guide(d.strokeNum+1)},
-  onMistake:()=>{wq.bad++;wStat();beep([200],'square')},
+  onCorrectStroke:d=>{if(!wq||t!==wq.t)return;wq.ok++;wStat();beep([660]);if(mode==='trace')guide(d.strokeNum+1)},
+  onMistake:()=>{if(!wq||t!==wq.t)return;wq.bad++;wStat();beep([200],'square')},
   onComplete:()=>{
-   beep([660,880,1320]);msg.innerHTML=`<p class="ok">Hoàn thành chữ <span lang="zh">${esc(cur)}</span>!${test?' '+wq.bad+' lỗi.':''}</p>`;
+   if(!wq||t!==wq.t)return;beep([660,880,1320]);msg.innerHTML=`<p class="ok">Hoàn thành chữ <span lang="zh">${esc(cur)}</span>!${test?' '+wq.bad+' lỗi.':''}</p>`;
    if(wq.ci<wq.chars.length-1)wq.timer=setTimeout(()=>{wq.ci++;wRender()},1100);
    else{party();$('#wnext').classList.add('p')}}});
  if(mode==='trace')guide(0);
+}
+let hlLib=null,fq=null;
+function loadHL(){return hlLib||(hlLib=new Promise((ok,no)=>{const x=document.createElement('script');x.src='hanzi_lookup.js';
+ x.onload=()=>wasm_bindgen('hanzi_lookup_bg.wasm').then(ok,e=>{hlLib=null;no(e)});x.onerror=()=>{hlLib=null;x.remove();no()};document.head.append(x)}))}
+async function startFree(){
+ $('#st').textContent='Đang mở chế độ viết tự do…';
+ try{await loadHL()}catch(e){$('#st').textContent='Không tải được hanzi_lookup.js hoặc hanzi_lookup_bg.wasm. Hãy để cả hai cùng thư mục với index.html và mở trang qua địa chỉ web.';return}
+ fq={chars:[],sel:-1,strokes:[],timer:null};q={writing:true};kb={};$('main').classList.add('playing');fRender();
+}
+function fRender(){
+ app.innerHTML=`<div class="wtop"><button id="fhome" aria-label="Thoát">✕</button><b>Viết tự do</b><span></span></div>
+<p class="m fhint">Viết từng chữ vào khung. Ngừng bút 2 giây, máy tự nhận chữ và ghép vào câu.</p>
+<div class="flay"><div class="fcol"><div class="board"><svg id="fsvg" viewBox="0 0 256 256" aria-label="Khung viết tay"></svg><i id="ftimer"></i></div></div>
+<div class="fside"><div id="fsent" class="fsent"></div><div id="falt"></div><div class="row"><button id="fdel">Xoá chữ cuối</button><button id="fclr">Xoá hết</button></div><div id="fres"></div></div></div>`;
+ $('#fhome').onclick=()=>{clearTimeout(fq.timer);fq=null;home()};
+ $('#fdel').onclick=()=>{fq.chars.pop();fq.sel=fq.chars.length-1;fUpdate()};
+ $('#fclr').onclick=()=>{fq.chars=[];fq.sel=-1;fUpdate()};
+ const svg=$('#fsvg');let path=null,pts=null;
+ const pos=e=>{const r=svg.getBoundingClientRect(),w=r.width||256,h=r.height||256;return[Math.round((e.clientX-r.left)*256/w),Math.round((e.clientY-r.top)*256/h)]};
+ svg.addEventListener('pointerdown',e=>{e.preventDefault();clearTimeout(fq.timer);$('#ftimer').style.animation='none';
+  try{svg.setPointerCapture(e.pointerId)}catch(x){}
+  pts=[pos(e)];path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M'+pts[0].join(' '));svg.append(path)});
+ svg.addEventListener('pointermove',e=>{if(!pts)return;const p=pos(e),l=pts.at(-1);if(Math.hypot(p[0]-l[0],p[1]-l[1])<2)return;pts.push(p);path.setAttribute('d','M'+pts.map(a=>a.join(' ')).join(' L'))});
+ const up=()=>{if(!pts)return;if(pts.length<2)path.remove();else fq.strokes.push(pts);pts=null;
+  if(fq.strokes.length){const t=$('#ftimer');t.style.animation='none';void t.offsetWidth;t.style.animation='fbar 2s linear';fq.timer=setTimeout(fCommit,2000)}};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ fUpdate();
+}
+function fCommit(){
+ if(!fq||!fq.strokes.length)return;
+ let m=[];try{m=JSON.parse(wasm_bindgen.lookup(fq.strokes,8))}catch(e){}
+ fq.strokes=[];$('#fsvg').textContent='';$('#ftimer').style.animation='none';
+ if(!m.length){$('#falt').innerHTML='<p class="bad">Chưa nhận ra chữ, hãy viết lại.</p>';return}
+ fq.chars.push({c:m[0].hanzi,alts:m.map(x=>x.hanzi)});fq.sel=fq.chars.length-1;beep([660]);fUpdate();
+}
+function fUpdate(){
+ const s=fq.chars;
+ $('#fsent').innerHTML=s.length?s.map((x,i)=>`<button class="chip ${i===fq.sel?'on':''}" data-f="${i}" lang="zh">${esc(x.c)}</button>`).join(''):'<span class="m">Câu của bạn sẽ hiện ở đây.</span>';
+ const cur=s[fq.sel];
+ $('#falt').innerHTML=cur?`<small>Không đúng chữ? Chọn chữ khác:</small><div class="chips">${cur.alts.map(a=>`<button class="chip alt ${a===cur.c?'on':''}" data-a="${esc(a)}" lang="zh">${esc(a)}</button>`).join('')}</div>`:'';
+ app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fq.sel=+b.dataset.f;fUpdate()});
+ app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{cur.c=b.dataset.a;fUpdate()});
+ fAnalyze();
+}
+// Tách câu thành từ bằng từ điển (khớp dài nhất), rồi ghép pinyin và nghĩa từng từ
+async function fAnalyze(){
+ const sent=fq.chars.map(x=>x.c).join(''),box=$('#fres'),tk=fq.tk=(fq.tk||0)+1;
+ if(!sent){box.innerHTML='';return}
+ let m;try{m=await loadDict()}catch(e){box.innerHTML=`<div class="fs" lang="zh">${esc(sent)}</div><p class="m">Chưa mở được từ điển để phân tích.</p>`;return}
+ if(!fq||tk!==fq.tk)return;
+ const ws=[];for(let i=0;i<sent.length;){let n=Math.min(8,sent.length-i);while(n>1&&!m.has(sent.slice(i,i+n)))n--;const w=sent.slice(i,i+n);ws.push({w,e:m.get(w)});i+=n}
+ fq.words=ws;
+ const py=ws.map(x=>x.e?mark(x.e[2]):x.w).join(' '),gl=ws.map(x=>x.e?(clean(x.e[3]).split('; ')[0].replace(/\s*\([^)]*\)/g,'').trim()||clean(x.e[3]).split('; ')[0]):x.w);
+ box.innerHTML=`<div class="fs" lang="zh">${esc(sent)}</div><div class="m">${esc(py)}</div><div class="gloss">${esc(gl.join(' · '))}</div>
+<div class="fw">${ws.map(x=>`<div><b lang="zh">${esc(x.w)}</b> <span class="m">${esc(x.e?mark(x.e[2]):'')}</span> ${esc(x.e?clean(x.e[3]).split('; ').slice(0,2).join('; '):'(không có trong từ điển)')}</div>`).join('')}</div>
+<div class="row"><button id="fsay">Đọc cả câu</button><button id="fadd">Thêm các từ vào sổ</button></div><small class="m">Đây là nghĩa từng từ, chưa phải bản dịch hoàn chỉnh.</small>`;
+ $('#fsay').onclick=()=>say(sent);
+ $('#fadd').onclick=()=>{let n=0;for(const x of fq.words){if(x.e&&!words.some(w=>w.h===x.w)){words.push({h:x.w,p:mark(x.e[2]),v:clean(x.e[3]),on:true});n++}}save();$('#fadd').textContent=n?`Đã thêm ${n} từ`:'Các từ đã có trong sổ'};
 }
 let size=10;try{const v=localStorage.getItem('sotu_size');if(v!==null)size=+v}catch(e){}
 // 40% suất cho từ hay sai nhất, còn lại cho từ lâu chưa gặp nhất (t nhỏ nhất) nên từ nào cũng tới lượt
